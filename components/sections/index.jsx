@@ -72,6 +72,7 @@ export const Services = () => (
         </div>
       ))}
     </div>
+    <Cat n="c4" className="run" />
   </section>
 );
 export const Process = () => (

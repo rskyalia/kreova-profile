@@ -1,13 +1,15 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
+const W = ({ t }) => t.split(' ').map((w, i) => <Fragment key={i}><span className="w"><span>{w}</span></span>{' '}</Fragment>);
 export const Cat = ({ n = 'c4', className = '' }) => (
   <i aria-hidden="true" className={'cat ' + className} style={{ '--m': `url(/cats/${n}.png)` }} />
 );
 export const Head = ({ title, accent, children }) => (
-  <header className="head" data-r>
+  <header className="head">
     <h2>
-      {title} <em>{accent}</em>
+      <W t={title} /> <em><W t={accent} /></em>
     </h2>
-    {children && <p>{children}</p>}
+    {children && <p data-r>{children}</p>}
   </header>
 );
 export const Mock = ({ p }) => (
