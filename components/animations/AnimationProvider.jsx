@@ -129,6 +129,26 @@ export default function AnimationProvider({ children }) {
         scrollTrigger: { trigger: '#services', start: 'top 60%', end: 'bottom 30%', scrub: 1 },
       });
 
+      /* ---------- kursor kustom ---------- */
+      let offCur = () => {};
+      if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+        document.body.classList.add('cur');
+        gsap.set('#cur', { xPercent: -50, yPercent: -50 });
+        gsap.set('#dot', { xPercent: -50, yPercent: -50 });
+        const cx = gsap.quickTo('#cur', 'x', { duration: 0.5, ease: 'power3' });
+        const cy = gsap.quickTo('#cur', 'y', { duration: 0.5, ease: 'power3' });
+        const move = (e) => {
+          cx(e.clientX); cy(e.clientY);
+          gsap.set('#dot', { x: e.clientX, y: e.clientY, opacity: 1 });
+          gsap.to('#cur', { opacity: 1, duration: 0.3, overwrite: 'auto' });
+        };
+        const over = (e) => gsap.to('#cur', { scale: e.target.closest('a,button,.card') ? 2.2 : 1, duration: 0.3 });
+        addEventListener('mousemove', move);
+        document.addEventListener('mouseover', over);
+        offCur = () => { removeEventListener('mousemove', move); document.removeEventListener('mouseover', over); document.body.classList.remove('cur'); };
+      }
+      gsap.from('footer .word', { yPercent: 45, opacity: 0, ease: 'none', scrollTrigger: { trigger: 'footer', start: 'top 95%', end: 'bottom bottom', scrub: true } });
+
       /* ---------- tombol magnetis ---------- */
       const mags = [...document.querySelectorAll('.btn:not(.off)')].map((b) => {
         const mv = (e) => {
@@ -142,6 +162,7 @@ export default function AnimationProvider({ children }) {
       });
 
       return () => {
+        offCur();
         document.removeEventListener('click', jump);
         mags.forEach(([b, mv, lv]) => { b.removeEventListener('mousemove', mv); b.removeEventListener('mouseleave', lv); });
         gsap.ticker.remove(tick);
@@ -161,6 +182,8 @@ export default function AnimationProvider({ children }) {
         <span>KREOVA STUDIO</span>
       </div>
       <div id="bar" aria-hidden="true" />
+      <div id="cur" aria-hidden="true" />
+      <div id="dot" aria-hidden="true" />
       {children}
     </>
   );
