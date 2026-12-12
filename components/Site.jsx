@@ -100,7 +100,7 @@ export default function Site() {
         <Cat className="f f1" /><Cat className="f f2" /><Cat className="f f3" />
       </section>
 
-      <div className="mq"><div>{[0, 1].map((k) => marquee.map((m) => <span key={k + m}>{m} <em>✦</em> </span>))}{[0, 1].map((k) => marquee.map((m) => <span key={'b' + k + m}>{m} <em>✦</em> </span>))}</div></div>
+      <div className="mq"><div>{[0, 1].map((k) => marquee.map((m) => <span key={k + m}>{m}</span>))}{[0, 1].map((k) => marquee.map((m) => <span key={'b' + k + m}>{m}</span>))}</div></div>
 
       <section id="about">
         <div><p className="eyebrow">About Kreova Studio</p><h2 data-split><Words t="Transforming ideas into" s="digital experiences." /></h2><Cat /></div>
