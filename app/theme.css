@@ -1,0 +1,126 @@
+:root {
+  --saffron: #d99a2b;
+  --terracotta: #a63d2a;
+  --sage: #a9bfa4;
+  --blush: #edae9c;
+  --milk: #fcecd9;
+}
+::selection {
+  background: var(--saffron);
+  color: var(--green);
+}
+:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 4px;
+}
+#bar {
+  background: linear-gradient(90deg, var(--terracotta), var(--saffron), var(--sage));
+  mix-blend-mode: normal;
+}
+#loader .cat {
+  --col: var(--saffron);
+}
+#hero {
+  background: radial-gradient(circle at 8% 85%, #a9bfa466, transparent 38%),
+    radial-gradient(circle at 92% 18%, #edae9c77, transparent 36%),
+    radial-gradient(circle at 80% 95%, #d99a2b44, transparent 34%);
+}
+#hero p.t .serif {
+  color: var(--terracotta);
+}
+.f3 {
+  --col: var(--saffron) !important;
+}
+.mq span + span::before,
+.mq div::after {
+  color: var(--saffron);
+}
+#about {
+  background: var(--milk);
+}
+#about h2 .serif,
+#values h2 .serif,
+#terms h2 .serif {
+  color: var(--terracotta);
+}
+#about .body {
+  border-color: var(--saffron);
+}
+#vm .vis .serif,
+.ms li::before,
+#services h2 .serif,
+#contact h2 .serif {
+  color: var(--saffron);
+}
+#vm .eyebrow {
+  color: var(--sage);
+  opacity: 1;
+}
+.vc:nth-child(2) {
+  background: var(--saffron);
+  color: var(--green);
+}
+.vc:nth-child(3) {
+  background: var(--sage);
+  color: var(--green);
+  border: 0;
+}
+.vc:nth-child(4) {
+  background: var(--blush);
+  color: var(--bordo);
+}
+.vc:nth-child(5) {
+  background: var(--terracotta);
+  color: var(--milk);
+}
+.vc,
+.pc {
+  box-shadow: 0 18px 40px -24px #6c151e88;
+}
+.pc:nth-child(3) {
+  background: var(--saffron);
+  color: var(--green);
+}
+.pc.hl {
+  outline: 3px solid var(--saffron);
+  outline-offset: 5px;
+}
+.ac.o button {
+  color: var(--terracotta);
+}
+.ac li::marker {
+  color: var(--saffron);
+}
+.burger {
+  display: none;
+}
+@media (max-width: 760px) {
+  .burger {
+    display: block;
+    background: var(--saffron);
+    color: var(--green);
+    border: 0;
+    border-radius: 99px;
+    padding: 8px 16px;
+    font: 800 0.8rem var(--sans);
+    cursor: pointer;
+  }
+  nav ul.open {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    padding: 22px;
+    background: var(--bordo);
+    border-radius: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loader,
+  #bar {
+    display: none;
+  }
+}

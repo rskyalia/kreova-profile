@@ -1,2 +1,4 @@
 import Site from '../components/Site';
-export default function Page() { return <Site />; }
+export default function Page() {
+  return <Site />;
+}
