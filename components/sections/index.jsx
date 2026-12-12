@@ -1,22 +1,12 @@
 import { about, values, packages } from '../data';
-import { contact, journal, projects, services, steps } from '../content';
-import { Cat, Head, ProjectCard } from '../ui';
-const words = [
-  'Website Development',
-  'Brand Identity',
-  'Social Media Design',
-  'UI/UX Design',
-  'Digital Experience',
-];
+import { contact, journal, projects, steps } from '../content';
+import { Cat, Head, ProjectCard, W } from '../ui';
+const words = ['Website Development', 'Social Media Design', 'Digital Creative Solutions'];
 export const Marquee = () => (
   <div className="mq" role="img" aria-label={words.join(', ')}>
-    {[0, 1].map((r) => (
-      <div key={r} aria-hidden="true">
-        {[...words, ...words, ...words, ...words].map((w, i) => (
-          <span key={i}>{w}</span>
-        ))}
-      </div>
-    ))}
+    <div aria-hidden="true">
+      {[0, 1, 2, 3].flatMap((r) => words.map((w) => <span key={r + w}>{w}</span>))}
+    </div>
   </div>
 );
 export const Portfolio = () => (
@@ -51,24 +41,21 @@ export const About = () => (
 );
 export const Services = () => (
   <section id="services">
-    <Head title="What we" accent="make." />
-    {services.map(([n, d, out, c]) => (
-      <article className="row" key={n} data-r>
-        <h3>{n}</h3>
-        <div>
-          <p>{d}</p>
-          <small>{out}</small>
-          <a href="/#contact">Diskusikan layanan ini</a>
-        </div>
-        <Cat n={c} />
-      </article>
-    ))}
-    <div className="prices">
+    <p className="eyebrow" data-r>Services &amp; Pricing</p>
+    <header className="head">
+      <h2>
+        <W t="Paket" /> <em><W t="kreatif" /></em> <W t="untuk bisnismu." />
+      </h2>
+    </header>
+    <div className="sv">
       {packages.map((p) => (
-        <div key={p.name} data-r>
+        <div className={'pc' + (p.hl ? ' hl' : '')} key={p.name} data-r>
+          <small>{p.tag}</small>
           <h3>{p.name}</h3>
           <p>{p.desc}</p>
-          <strong>{p.price}</strong> <small>{p.per}</small>
+          <div className="pr">
+            {p.price} <span>{p.per}</span>
+          </div>
         </div>
       ))}
     </div>

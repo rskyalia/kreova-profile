@@ -52,12 +52,14 @@ export default function AnimationProvider({ children }) {
         .to('#loader', { yPercent: -100, duration: 0.9, ease: 'power4.inOut' })
         .set('#loader', { display: 'none' })
         .from('nav', { y: -80, opacity: 0, duration: 0.7, ease: 'power3.out' }, '-=.4')
-        .from('.hero img', { y: 40, opacity: 0, duration: 0.8, ease: 'power3.out' }, '-=.5')
-        .from('[data-h]', { yPercent: 110, rotation: 3, stagger: 0.12, duration: 1, ease: 'power4.out' }, '-=.5')
-        .from('.hero .btn', { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out' }, '-=.5')
-        .from('.hero .stack .mock', { y: 120, opacity: 0, scale: 0.85, stagger: 0.15, duration: 1, ease: 'power3.out' }, '<')
-        .from('.hero .float', { scale: 0, rotation: -40, duration: 0.9, ease: 'back.out(2)' }, '-=.5');
-      gsap.to('.hero .float', { y: -16, rotation: 5, duration: 2.2, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
+        .from('.hero .logo', { y: 80, opacity: 0, duration: 1, ease: 'power4.out' }, '-=.4')
+        .from('.hero .t, .hero .sub', { y: 30, opacity: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out' }, '-=.6')
+        .from('.hero .f', { scale: 0, rotation: -25, stagger: 0.15, duration: 0.9, ease: 'back.out(1.8)' }, '-=.6');
+      gsap.to('.hero .f1', { y: -18, rotation: 4, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
+      gsap.to('.hero .f2', { y: -10, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
+      gsap.to('.hero .f3', { y: 14, rotation: -8, duration: 2.1, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
+      gsap.to('.hero .logo', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.fromTo('.mq', { rotation: -1.5 }, { rotation: 1.5, ease: 'none', scrollTrigger: { trigger: '.mq', start: 'top bottom', end: 'bottom top', scrub: true } });
 
       /* ---------- progress bar & nav auto-hide ---------- */
       gsap.to('#bar', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });

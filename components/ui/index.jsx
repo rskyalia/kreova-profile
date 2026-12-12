@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
-const W = ({ t }) => t.split(' ').map((w, i) => <Fragment key={i}><span className="w"><span>{w}</span></span>{' '}</Fragment>);
+export const W = ({ t }) => t.split(' ').map((w, i) => <Fragment key={i}><span className="w"><span>{w}</span></span>{' '}</Fragment>);
 export const Cat = ({ n = 'c4', className = '' }) => (
   <i aria-hidden="true" className={'cat ' + className} style={{ '--m': `url(/cats/${n}.png)` }} />
 );
