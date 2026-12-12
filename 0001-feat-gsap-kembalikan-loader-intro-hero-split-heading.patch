@@ -1,0 +1,1231 @@
+From d7728e9b717fbb109dc7dd616cad53f43c1b67d3 Mon Sep 17 00:00:00 2001
+From: Kreova <kreova@example.com>
+Date: Sat, 12 Dec 2026 19:01:33 +0000
+Subject: [PATCH] feat(gsap): kembalikan loader, intro hero, split heading,
+ marquee velocity, reveal berurutan, kucing animasi, nav auto-hide
+
+---
+ app/globals.css                             |  14 +-
+ components/animations/AnimationProvider.jsx | 197 ++++-
+ components/sections/index.jsx               |   1 +
+ components/ui/index.jsx                     |   8 +-
+ package-lock.json                           | 928 ++++++++++----------
+ 5 files changed, 636 insertions(+), 512 deletions(-)
+
+diff --git a/app/globals.css b/app/globals.css
+index 2df5874..f3359f7 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -236,7 +236,7 @@ h1 {
+ .mq div {
+   display: flex;
+   width: max-content;
+-  animation: run 40s linear infinite;
++  will-change: transform;
+ }
+ .mq div + div {
+   animation-direction: reverse;
+@@ -399,3 +399,15 @@ details ul {
+     display: none;
+   }
+ }
++
++/* ===== GSAP effects ===== */
++.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em}
++.w>span{display:inline-block}
++#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bordo);color:var(--cream);animation:lfail .1s 6s forwards}
++#loader .cat{width:min(40vw,180px);color:var(--cream)}
++#loader b{position:absolute;right:5vw;bottom:4vh;font-size:clamp(3rem,12vw,9rem);font-weight:900;letter-spacing:-.05em;line-height:1}
++#loader span{position:absolute;left:5vw;bottom:5vh;font-size:.8rem;letter-spacing:.25em;font-weight:900}
++@keyframes lfail{to{visibility:hidden}}
++#bar{position:fixed;top:0;left:0;z-index:120;width:100%;height:4px;background:var(--saffron);transform:scaleX(0);transform-origin:0 50%}
++#services{position:relative;overflow:hidden}
++.run{position:absolute;left:-160px;bottom:24px;width:clamp(80px,9vw,130px);color:var(--bordo);pointer-events:none}
+diff --git a/components/animations/AnimationProvider.jsx b/components/animations/AnimationProvider.jsx
+index 2b9306b..ccc520c 100644
+--- a/components/animations/AnimationProvider.jsx
++++ b/components/animations/AnimationProvider.jsx
+@@ -1,54 +1,165 @@
+ 'use client';
+-import { useEffect } from 'react';
++import { useEffect, useRef } from 'react';
+ import gsap from 'gsap';
+ import { ScrollTrigger } from 'gsap/ScrollTrigger';
+ import Lenis from 'lenis';
++import { Cat } from '../ui';
++
+ export default function AnimationProvider({ children }) {
++  const pct = useRef(null);
++
+   useEffect(() => {
+-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+     gsap.registerPlugin(ScrollTrigger);
+-    const lenis = new Lenis();
+-    lenis.on('scroll', ScrollTrigger.update);
+-    const tick = (t) => lenis.raf(t * 1000);
+-    gsap.ticker.add(tick);
+-    const jump = (e) => {
+-      const a = e.target.closest('a[href^="/#"]');
+-      const el = a && location.pathname === '/' && document.querySelector(a.hash);
+-      if (el) {
+-        e.preventDefault();
+-        lenis.scrollTo(el);
+-        history.pushState(null, '', a.hash);
+-      }
+-    };
+-    document.addEventListener('click', jump);
+-    const ctx = gsap.context(() => {
+-      gsap.from('[data-h]', { yPercent: 110, stagger: 0.12, duration: 1, ease: 'power4.out' });
+-      gsap.utils
+-        .toArray('[data-r]')
+-        .forEach((el) =>
+-          gsap.from(el, {
+-            y: 48,
+-            opacity: 0,
+-            duration: 0.8,
+-            scrollTrigger: { trigger: el, start: 'top 90%' },
++    const mm = gsap.matchMedia();
++
++    // Pengguna dengan "reduce motion": tanpa gerak, hanya fade lembut.
++    mm.add('(prefers-reduced-motion: reduce)', () => {
++      gsap.set('#loader', { display: 'none' });
++      gsap.utils.toArray('[data-r]').forEach((el) =>
++        gsap.from(el, { opacity: 0, duration: 0.6, scrollTrigger: { trigger: el, start: 'top 92%' } }),
++      );
++    });
++
++    mm.add('(prefers-reduced-motion: no-preference)', () => {
++      /* ---------- smooth scroll (Lenis) ---------- */
++      const lenis = new Lenis({ lerp: 0.09 });
++      lenis.on('scroll', ScrollTrigger.update);
++      const tick = (t) => lenis.raf(t * 1000);
++      gsap.ticker.add(tick);
++      gsap.ticker.lagSmoothing(0);
++      lenis.stop();
++      const jump = (e) => {
++        const a = e.target.closest('a[href^="/#"]');
++        const el = a && location.pathname === '/' && document.querySelector(a.hash);
++        if (el) {
++          e.preventDefault();
++          lenis.scrollTo(el, { duration: 1.4 });
++          history.pushState(null, '', a.hash);
++        }
++      };
++      document.addEventListener('click', jump);
++
++      /* ---------- keadaan awal ---------- */
++      gsap.set('[data-r]', { opacity: 0, y: 48 });
++      gsap.set('.card .mock', { clipPath: 'inset(100% 0% 0% 0%)' });
++
++      /* ---------- loader + intro hero ---------- */
++      const o = { v: 0 };
++      gsap
++        .timeline({ onComplete: () => lenis.start() })
++        .to(o, { v: 100, duration: 1.5, ease: 'power2.inOut', onUpdate: () => pct.current && (pct.current.textContent = Math.round(o.v)) })
++        .to('#loader .cat', { y: -26, rotation: -8, duration: 0.45, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0)
++        .to('#loader', { yPercent: -100, duration: 0.9, ease: 'power4.inOut' })
++        .set('#loader', { display: 'none' })
++        .from('nav', { y: -80, opacity: 0, duration: 0.7, ease: 'power3.out' }, '-=.4')
++        .from('.hero img', { y: 40, opacity: 0, duration: 0.8, ease: 'power3.out' }, '-=.5')
++        .from('[data-h]', { yPercent: 110, rotation: 3, stagger: 0.12, duration: 1, ease: 'power4.out' }, '-=.5')
++        .from('.hero .btn', { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out' }, '-=.5')
++        .from('.hero .stack .mock', { y: 120, opacity: 0, scale: 0.85, stagger: 0.15, duration: 1, ease: 'power3.out' }, '<')
++        .from('.hero .float', { scale: 0, rotation: -40, duration: 0.9, ease: 'back.out(2)' }, '-=.5');
++      gsap.to('.hero .float', { y: -16, rotation: 5, duration: 2.2, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
++
++      /* ---------- progress bar & nav auto-hide ---------- */
++      gsap.to('#bar', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
++      let hidden = false;
++      ScrollTrigger.create({
++        start: 0,
++        end: 'max',
++        onUpdate: (s) => {
++          const h = s.direction === 1 && s.scroll() > 240;
++          if (h !== hidden) {
++            hidden = h;
++            gsap.to('nav', { yPercent: h ? -160 : 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
++          }
++        },
++      });
++
++      /* ---------- marquee dua arah, makin cepat saat scroll ---------- */
++      const tws = gsap.utils.toArray('.mq div').map((r, i) =>
++        gsap.fromTo(r, { xPercent: i ? -50 : 0 }, { xPercent: i ? 0 : -50, duration: 40, ease: 'none', repeat: -1 }),
++      );
++      ScrollTrigger.create({
++        trigger: '.mq',
++        start: 'top bottom',
++        end: 'bottom top',
++        onUpdate: (s) =>
++          gsap.to(tws, {
++            timeScale: 1 + Math.min(Math.abs(s.getVelocity()) / 300, 8),
++            duration: 0.25,
++            overwrite: true,
++            onComplete: () => gsap.to(tws, { timeScale: 1, duration: 1.2 }),
+           }),
+-        );
+-      gsap.utils
+-        .toArray('[data-p]')
+-        .forEach((el) =>
+-          gsap.fromTo(
+-            el,
+-            { yPercent: 6 },
+-            { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el, scrub: true } },
+-          ),
+-        );
++      });
++
++      /* ---------- judul section (kata per kata) ---------- */
++      gsap.utils.toArray('.head h2').forEach((h) =>
++        gsap.from(h.querySelectorAll('.w > span'), {
++          yPercent: 115, rotation: 4, stagger: 0.07, duration: 1, ease: 'power4.out',
++          scrollTrigger: { trigger: h, start: 'top 85%' },
++        }),
++      );
++
++      /* ---------- reveal berurutan ---------- */
++      ScrollTrigger.batch('[data-r]', {
++        start: 'top 90%',
++        once: true,
++        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out', overwrite: true }),
++      });
++      ScrollTrigger.batch('.card', {
++        start: 'top 85%',
++        once: true,
++        onEnter: (els) =>
++          gsap.to(els.map((e) => e.querySelector('.mock')), { clipPath: 'inset(0% 0% 0% 0%)', stagger: 0.15, duration: 1.1, ease: 'power4.out' }),
++      });
++      gsap.utils.toArray('[data-p]').forEach((el) =>
++        gsap.fromTo(el, { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: el, scrub: true } }),
++      );
++
++      /* ---------- kucing ---------- */
++      gsap.utils.toArray('.row .cat').forEach((c) =>
++        gsap.from(c, { scale: 0, rotation: -35, duration: 0.9, ease: 'back.out(2)', scrollTrigger: { trigger: c, start: 'top 90%' } }),
++      );
++      gsap.from('#about .big', { scale: 0.4, rotation: -15, duration: 1.1, ease: 'back.out(1.7)', scrollTrigger: { trigger: '#about .big', start: 'top 85%' } });
++      gsap.from('#contact .big', { scale: 0.4, y: 80, duration: 1.1, ease: 'back.out(1.7)', scrollTrigger: { trigger: '#contact .big', start: 'top 95%' } });
++      gsap.to('#contact .big', { rotation: 5, transformOrigin: '50% 100%', duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
++      gsap.to('#services .run', {
++        x: () => innerWidth + 320, rotation: 6, ease: 'none',
++        scrollTrigger: { trigger: '#services', start: 'top 60%', end: 'bottom 30%', scrub: 1 },
++      });
++
++      /* ---------- tombol magnetis ---------- */
++      const mags = [...document.querySelectorAll('.btn:not(.off)')].map((b) => {
++        const mv = (e) => {
++          const r = b.getBoundingClientRect();
++          gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.3, y: (e.clientY - r.top - r.height / 2) * 0.4, duration: 0.4 });
++        };
++        const lv = () => gsap.to(b, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1,.4)' });
++        b.addEventListener('mousemove', mv);
++        b.addEventListener('mouseleave', lv);
++        return [b, mv, lv];
++      });
++
++      return () => {
++        document.removeEventListener('click', jump);
++        mags.forEach(([b, mv, lv]) => { b.removeEventListener('mousemove', mv); b.removeEventListener('mouseleave', lv); });
++        gsap.ticker.remove(tick);
++        lenis.destroy();
++      };
+     });
+-    return () => {
+-      ctx.revert();
+-      document.removeEventListener('click', jump);
+-      gsap.ticker.remove(tick);
+-      lenis.destroy();
+-    };
++
++    document.fonts?.ready.then(() => ScrollTrigger.refresh());
++    return () => mm.revert();
+   }, []);
+-  return children;
++
++  return (
++    <>
++      <div id="loader" aria-hidden="true">
++        <Cat n="c4" />
++        <b ref={pct}>0</b>
++        <span>KREOVA STUDIO</span>
++      </div>
++      <div id="bar" aria-hidden="true" />
++      {children}
++    </>
++  );
+ }
+diff --git a/components/sections/index.jsx b/components/sections/index.jsx
+index 778eb74..2bade0a 100644
+--- a/components/sections/index.jsx
++++ b/components/sections/index.jsx
+@@ -72,6 +72,7 @@ export const Services = () => (
+         </div>
+       ))}
+     </div>
++    <Cat n="c4" className="run" />
+   </section>
+ );
+ export const Process = () => (
+diff --git a/components/ui/index.jsx b/components/ui/index.jsx
+index 654e6b1..4bc056a 100644
+--- a/components/ui/index.jsx
++++ b/components/ui/index.jsx
+@@ -1,13 +1,15 @@
++import { Fragment } from 'react';
+ import Link from 'next/link';
++const W = ({ t }) => t.split(' ').map((w, i) => <Fragment key={i}><span className="w"><span>{w}</span></span>{' '}</Fragment>);
+ export const Cat = ({ n = 'c4', className = '' }) => (
+   <i aria-hidden="true" className={'cat ' + className} style={{ '--m': `url(/cats/${n}.png)` }} />
+ );
+ export const Head = ({ title, accent, children }) => (
+-  <header className="head" data-r>
++  <header className="head">
+     <h2>
+-      {title} <em>{accent}</em>
++      <W t={title} /> <em><W t={accent} /></em>
+     </h2>
+-    {children && <p>{children}</p>}
++    {children && <p data-r>{children}</p>}
+   </header>
+ );
+ export const Mock = ({ p }) => (
+diff --git a/package-lock.json b/package-lock.json
+index 8005681..5bbd209 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,469 +1,467 @@
+ {
+-  "name": "kreova-profile",
+-  "version": "1.0.0",
+-  "lockfileVersion": 3,
+-  "requires": true,
+-  "packages": {
+-    "": {
+-      "name": "kreova-profile",
+-      "version": "1.0.0",
+-      "dependencies": {
+-        "gsap": "3.12.5",
+-        "lenis": "1.1.13",
+-        "next": "14.2.15",
+-        "react": "18.3.1",
+-        "react-dom": "18.3.1"
+-      }
+-    },
+-    "node_modules/@darkroom.engineering/tempus": {
+-      "version": "0.0.46",
+-      "resolved": "https://registry.npmjs.org/@darkroom.engineering/tempus/-/tempus-0.0.46.tgz",
+-      "integrity": "sha512-s5vav3KMHYezvUCl4ee5epg0oimF6M8C9gAaKxFnFaTvX2q3ywFDryIv6XLd0mRFUt3S1uHDJqKaiEcs2ZVSvw==",
+-      "deprecated": "The '@darkroom.engineering/tempus' package has been renamed to 'tempus'. Please update your dependencies: npm install tempus and visit the documentation: https://www.npmjs.com/package/tempus",
+-      "license": "MIT"
+-    },
+-    "node_modules/@next/env": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/env/-/env-14.2.15.tgz",
+-      "integrity": "sha512-S1qaj25Wru2dUpcIZMjxeMVSwkt8BK4dmWHHiBuRstcIyOsMapqT4A4jSB6onvqeygkSSmOkyny9VVx8JIGamQ==",
+-      "license": "MIT"
+-    },
+-    "node_modules/@next/swc-darwin-arm64": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-darwin-arm64/-/swc-darwin-arm64-14.2.15.tgz",
+-      "integrity": "sha512-Rvh7KU9hOUBnZ9TJ28n2Oa7dD9cvDBKua9IKx7cfQQ0GoYUwg9ig31O2oMwH3wm+pE3IkAQ67ZobPfEgurPZIA==",
+-      "cpu": [
+-        "arm64"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "darwin"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@next/swc-darwin-x64": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-darwin-x64/-/swc-darwin-x64-14.2.15.tgz",
+-      "integrity": "sha512-5TGyjFcf8ampZP3e+FyCax5zFVHi+Oe7sZyaKOngsqyaNEpOgkKB3sqmymkZfowy3ufGA/tUgDPPxpQx931lHg==",
+-      "cpu": [
+-        "x64"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "darwin"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@next/swc-linux-arm64-gnu": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-linux-arm64-gnu/-/swc-linux-arm64-gnu-14.2.15.tgz",
+-      "integrity": "sha512-3Bwv4oc08ONiQ3FiOLKT72Q+ndEMyLNsc/D3qnLMbtUYTQAmkx9E/JRu0DBpHxNddBmNT5hxz1mYBphJ3mfrrw==",
+-      "cpu": [
+-        "arm64"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "linux"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@next/swc-linux-arm64-musl": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-linux-arm64-musl/-/swc-linux-arm64-musl-14.2.15.tgz",
+-      "integrity": "sha512-k5xf/tg1FBv/M4CMd8S+JL3uV9BnnRmoe7F+GWC3DxkTCD9aewFRH1s5rJ1zkzDa+Do4zyN8qD0N8c84Hu96FQ==",
+-      "cpu": [
+-        "arm64"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "linux"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@next/swc-linux-x64-gnu": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-14.2.15.tgz",
+-      "integrity": "sha512-kE6q38hbrRbKEkkVn62reLXhThLRh6/TvgSP56GkFNhU22TbIrQDEMrO7j0IcQHcew2wfykq8lZyHFabz0oBrA==",
+-      "cpu": [
+-        "x64"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "linux"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@next/swc-linux-x64-musl": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-linux-x64-musl/-/swc-linux-x64-musl-14.2.15.tgz",
+-      "integrity": "sha512-PZ5YE9ouy/IdO7QVJeIcyLn/Rc4ml9M2G4y3kCM9MNf1YKvFY4heg3pVa/jQbMro+tP6yc4G2o9LjAz1zxD7tQ==",
+-      "cpu": [
+-        "x64"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "linux"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@next/swc-win32-arm64-msvc": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-win32-arm64-msvc/-/swc-win32-arm64-msvc-14.2.15.tgz",
+-      "integrity": "sha512-2raR16703kBvYEQD9HNLyb0/394yfqzmIeyp2nDzcPV4yPjqNUG3ohX6jX00WryXz6s1FXpVhsCo3i+g4RUX+g==",
+-      "cpu": [
+-        "arm64"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "win32"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@next/swc-win32-ia32-msvc": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-win32-ia32-msvc/-/swc-win32-ia32-msvc-14.2.15.tgz",
+-      "integrity": "sha512-fyTE8cklgkyR1p03kJa5zXEaZ9El+kDNM5A+66+8evQS5e/6v0Gk28LqA0Jet8gKSOyP+OTm/tJHzMlGdQerdQ==",
+-      "cpu": [
+-        "ia32"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "win32"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@next/swc-win32-x64-msvc": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-14.2.15.tgz",
+-      "integrity": "sha512-SzqGbsLsP9OwKNUG9nekShTwhj6JSB9ZLMWQ8g1gG6hdE5gQLncbnbymrwy2yVmH9nikSLYRYxYMFu78Ggp7/g==",
+-      "cpu": [
+-        "x64"
+-      ],
+-      "license": "MIT",
+-      "optional": true,
+-      "os": [
+-        "win32"
+-      ],
+-      "engines": {
+-        "node": ">= 10"
+-      }
+-    },
+-    "node_modules/@swc/counter": {
+-      "version": "0.1.3",
+-      "resolved": "https://registry.npmjs.org/@swc/counter/-/counter-0.1.3.tgz",
+-      "integrity": "sha512-e2BR4lsJkkRlKZ/qCHPw9ZaSxc0MVUd7gtbtaB7aMvHeJVYe8sOB8DBZkP2DtISHGSku9sCK6T6cnY0CtXrOCQ==",
+-      "license": "Apache-2.0"
+-    },
+-    "node_modules/@swc/helpers": {
+-      "version": "0.5.5",
+-      "resolved": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.5.tgz",
+-      "integrity": "sha512-KGYxvIOXcceOAbEk4bi/dVLEK9z8sZ0uBB3Il5b1rhfClSpcX0yfRO0KmTkqR2cnQDymwLB+25ZyMzICg/cm/A==",
+-      "license": "Apache-2.0",
+-      "dependencies": {
+-        "@swc/counter": "^0.1.3",
+-        "tslib": "^2.4.0"
+-      }
+-    },
+-    "node_modules/busboy": {
+-      "version": "1.6.0",
+-      "resolved": "https://registry.npmjs.org/busboy/-/busboy-1.6.0.tgz",
+-      "integrity": "sha512-8SFQbg/0hQ9xy3UNTB0YEnsNBbWfhf7RtnzpL7TkBiTBRfrQ9Fxcnz7VJsleJpyp6rVLvXiuORqjlHi5q+PYuA==",
+-      "dependencies": {
+-        "streamsearch": "^1.1.0"
+-      },
+-      "engines": {
+-        "node": ">=10.16.0"
+-      }
+-    },
+-    "node_modules/caniuse-lite": {
+-      "version": "1.0.30001833",
+-      "resolved": "https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001833.tgz",
+-      "integrity": "sha512-XJcnnYFV24XmwtjzSWuL0kXxIzVT7o7V3FQevoF/jfMn4AYLhr3FGXAzUwyS82mXyVW6X9i9rb4SgB/jUPPYFA==",
+-      "funding": [
+-        {
+-          "type": "opencollective",
+-          "url": "https://opencollective.com/browserslist"
+-        },
+-        {
+-          "type": "tidelift",
+-          "url": "https://tidelift.com/funding/github/npm/caniuse-lite"
+-        },
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/ai"
+-        }
+-      ],
+-      "license": "CC-BY-4.0"
+-    },
+-    "node_modules/client-only": {
+-      "version": "0.0.1",
+-      "resolved": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz",
+-      "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
+-      "license": "MIT"
+-    },
+-    "node_modules/graceful-fs": {
+-      "version": "4.2.12",
+-      "resolved": "https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz",
+-      "integrity": "sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==",
+-      "license": "BlueOak-1.0.0"
+-    },
+-    "node_modules/gsap": {
+-      "version": "3.12.5",
+-      "resolved": "https://registry.npmjs.org/gsap/-/gsap-3.12.5.tgz",
+-      "integrity": "sha512-srBfnk4n+Oe/ZnMIOXt3gT605BX9x5+rh/prT2F1SsNJsU1XuMiP0E2aptW481OnonOGACZWBqseH5Z7csHxhQ==",
+-      "license": "Standard 'no charge' license: https://gsap.com/standard-license. Club GSAP members get more: https://gsap.com/licensing/. Why GreenSock doesn't employ an MIT license: https://gsap.com/why-license/"
+-    },
+-    "node_modules/js-tokens": {
+-      "version": "4.0.0",
+-      "resolved": "https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz",
+-      "integrity": "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==",
+-      "license": "MIT"
+-    },
+-    "node_modules/lenis": {
+-      "version": "1.1.13",
+-      "resolved": "https://registry.npmjs.org/lenis/-/lenis-1.1.13.tgz",
+-      "integrity": "sha512-iny+vWwUHcZGbJz+p2I75H1muLBRZqSG7t04jnhA+CWOQDFL1vt9bsZDwPPtYEmYVVvqAdo5MbXVFzNOlbgUkQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@darkroom.engineering/tempus": "^0.0.46"
+-      },
+-      "funding": {
+-        "type": "github",
+-        "url": "https://github.com/sponsors/darkroomengineering"
+-      },
+-      "peerDependencies": {
+-        "react": ">=17.0.0",
+-        "react-dom": ">=17.0.0"
+-      },
+-      "peerDependenciesMeta": {
+-        "react": {
+-          "optional": true
+-        },
+-        "react-dom": {
+-          "optional": true
+-        }
+-      }
+-    },
+-    "node_modules/loose-envify": {
+-      "version": "1.4.0",
+-      "resolved": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz",
+-      "integrity": "sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "js-tokens": "^3.0.0 || ^4.0.0"
+-      },
+-      "bin": {
+-        "loose-envify": "cli.js"
+-      }
+-    },
+-    "node_modules/nanoid": {
+-      "version": "3.3.20",
+-      "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
+-      "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
+-      "funding": [
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/ai"
+-        }
+-      ],
+-      "license": "MIT",
+-      "bin": {
+-        "nanoid": "bin/nanoid.cjs"
+-      },
+-      "engines": {
+-        "node": "^10 || ^12 || ^13.7 || ^14 || >=15.0.1"
+-      }
+-    },
+-    "node_modules/next": {
+-      "version": "14.2.15",
+-      "resolved": "https://registry.npmjs.org/next/-/next-14.2.15.tgz",
+-      "integrity": "sha512-h9ctmOokpoDphRvMGnwOJAedT6zKhwqyZML9mDtspgf4Rh3Pn7UTYKqePNoDvhsWBAO5GoPNYshnAUGIazVGmw==",
+-      "deprecated": "This version has a security vulnerability. Please upgrade to a patched version. See https://nextjs.org/blog/security-update-2025-12-11 for more details.",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@next/env": "14.2.15",
+-        "@swc/helpers": "0.5.5",
+-        "busboy": "1.6.0",
+-        "caniuse-lite": "^1.0.30001579",
+-        "graceful-fs": "^4.2.11",
+-        "postcss": "8.4.31",
+-        "styled-jsx": "5.1.1"
+-      },
+-      "bin": {
+-        "next": "dist/bin/next"
+-      },
+-      "engines": {
+-        "node": ">=18.17.0"
+-      },
+-      "optionalDependencies": {
+-        "@next/swc-darwin-arm64": "14.2.15",
+-        "@next/swc-darwin-x64": "14.2.15",
+-        "@next/swc-linux-arm64-gnu": "14.2.15",
+-        "@next/swc-linux-arm64-musl": "14.2.15",
+-        "@next/swc-linux-x64-gnu": "14.2.15",
+-        "@next/swc-linux-x64-musl": "14.2.15",
+-        "@next/swc-win32-arm64-msvc": "14.2.15",
+-        "@next/swc-win32-ia32-msvc": "14.2.15",
+-        "@next/swc-win32-x64-msvc": "14.2.15"
+-      },
+-      "peerDependencies": {
+-        "@opentelemetry/api": "^1.1.0",
+-        "@playwright/test": "^1.41.2",
+-        "react": "^18.2.0",
+-        "react-dom": "^18.2.0",
+-        "sass": "^1.3.0"
+-      },
+-      "peerDependenciesMeta": {
+-        "@opentelemetry/api": {
+-          "optional": true
+-        },
+-        "@playwright/test": {
+-          "optional": true
+-        },
+-        "sass": {
+-          "optional": true
+-        }
+-      }
+-    },
+-    "node_modules/picocolors": {
+-      "version": "1.1.1",
+-      "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+-      "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
+-      "license": "ISC"
+-    },
+-    "node_modules/postcss": {
+-      "version": "8.4.31",
+-      "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.4.31.tgz",
+-      "integrity": "sha512-PS08Iboia9mts/2ygV3eLpY5ghnUcfLV/EXTOW1E2qYxJKGGBUtNjN76FYHnMs36RmARn41bC0AZmn+rR0OVpQ==",
+-      "funding": [
+-        {
+-          "type": "opencollective",
+-          "url": "https://opencollective.com/postcss/"
+-        },
+-        {
+-          "type": "tidelift",
+-          "url": "https://tidelift.com/funding/github/npm/postcss"
+-        },
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/ai"
+-        }
+-      ],
+-      "license": "MIT",
+-      "dependencies": {
+-        "nanoid": "^3.3.6",
+-        "picocolors": "^1.0.0",
+-        "source-map-js": "^1.0.2"
+-      },
+-      "engines": {
+-        "node": "^10 || ^12 || >=14"
+-      }
+-    },
+-    "node_modules/react": {
+-      "version": "18.3.1",
+-      "resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+-      "integrity": "sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==",
+-      "license": "MIT",
+-      "peer": true,
+-      "dependencies": {
+-        "loose-envify": "^1.1.0"
+-      },
+-      "engines": {
+-        "node": ">=0.10.0"
+-      }
+-    },
+-    "node_modules/react-dom": {
+-      "version": "18.3.1",
+-      "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
+-      "integrity": "sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==",
+-      "license": "MIT",
+-      "peer": true,
+-      "dependencies": {
+-        "loose-envify": "^1.1.0",
+-        "scheduler": "^0.23.2"
+-      },
+-      "peerDependencies": {
+-        "react": "^18.3.1"
+-      }
+-    },
+-    "node_modules/scheduler": {
+-      "version": "0.23.2",
+-      "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.23.2.tgz",
+-      "integrity": "sha512-UOShsPwz7NrMUqhR6t0hWjFduvOzbtv7toDH1/hIrfRNIDBnnBWd0CwJTGvTpngVlmwGCdP9/Zl/tVrDqcuYzQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "loose-envify": "^1.1.0"
+-      }
+-    },
+-    "node_modules/source-map-js": {
+-      "version": "1.3.0",
+-      "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
+-      "integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
+-      "license": "BSD-3-Clause",
+-      "engines": {
+-        "node": ">=6.0.0"
+-      }
+-    },
+-    "node_modules/streamsearch": {
+-      "version": "1.1.0",
+-      "resolved": "https://registry.npmjs.org/streamsearch/-/streamsearch-1.1.0.tgz",
+-      "integrity": "sha512-Mcc5wHehp9aXz1ax6bZUyY5afg9u2rv5cqQI3mRrYkGC8rW2hM02jWuwjtL++LS5qinSyhj2QfLyNsuc+VsExg==",
+-      "engines": {
+-        "node": ">=10.0.0"
+-      }
+-    },
+-    "node_modules/styled-jsx": {
+-      "version": "5.1.1",
+-      "resolved": "https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.1.tgz",
+-      "integrity": "sha512-pW7uC1l4mBZ8ugbiZrcIsiIvVx1UmTfw7UkC3Um2tmfUq9Bhk8IiyEIPl6F8agHgjzku6j0xQEZbfA5uSgSaCw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "client-only": "0.0.1"
+-      },
+-      "engines": {
+-        "node": ">= 12.0.0"
+-      },
+-      "peerDependencies": {
+-        "react": ">= 16.8.0 || 17.x.x || ^18.0.0-0"
+-      },
+-      "peerDependenciesMeta": {
+-        "@babel/core": {
+-          "optional": true
+-        },
+-        "babel-plugin-macros": {
+-          "optional": true
++    "name": "kreova-profile",
++    "version": "1.0.0",
++    "lockfileVersion": 3,
++    "requires": true,
++    "packages": {
++        "": {
++            "name": "kreova-profile",
++            "version": "1.0.0",
++            "dependencies": {
++                "gsap": "3.12.5",
++                "lenis": "1.1.13",
++                "next": "14.2.15",
++                "react": "18.3.1",
++                "react-dom": "18.3.1"
++            }
++        },
++        "node_modules/@darkroom.engineering/tempus": {
++            "version": "0.0.46",
++            "resolved": "https://registry.npmjs.org/@darkroom.engineering/tempus/-/tempus-0.0.46.tgz",
++            "integrity": "sha512-s5vav3KMHYezvUCl4ee5epg0oimF6M8C9gAaKxFnFaTvX2q3ywFDryIv6XLd0mRFUt3S1uHDJqKaiEcs2ZVSvw==",
++            "deprecated": "The '@darkroom.engineering/tempus' package has been renamed to 'tempus'. Please update your dependencies: npm install tempus and visit the documentation: https://www.npmjs.com/package/tempus",
++            "license": "MIT"
++        },
++        "node_modules/@next/env": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/env/-/env-14.2.15.tgz",
++            "integrity": "sha512-S1qaj25Wru2dUpcIZMjxeMVSwkt8BK4dmWHHiBuRstcIyOsMapqT4A4jSB6onvqeygkSSmOkyny9VVx8JIGamQ==",
++            "license": "MIT"
++        },
++        "node_modules/@next/swc-darwin-arm64": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-darwin-arm64/-/swc-darwin-arm64-14.2.15.tgz",
++            "integrity": "sha512-Rvh7KU9hOUBnZ9TJ28n2Oa7dD9cvDBKua9IKx7cfQQ0GoYUwg9ig31O2oMwH3wm+pE3IkAQ67ZobPfEgurPZIA==",
++            "cpu": [
++                "arm64"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "darwin"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@next/swc-darwin-x64": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-darwin-x64/-/swc-darwin-x64-14.2.15.tgz",
++            "integrity": "sha512-5TGyjFcf8ampZP3e+FyCax5zFVHi+Oe7sZyaKOngsqyaNEpOgkKB3sqmymkZfowy3ufGA/tUgDPPxpQx931lHg==",
++            "cpu": [
++                "x64"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "darwin"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@next/swc-linux-arm64-gnu": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-linux-arm64-gnu/-/swc-linux-arm64-gnu-14.2.15.tgz",
++            "integrity": "sha512-3Bwv4oc08ONiQ3FiOLKT72Q+ndEMyLNsc/D3qnLMbtUYTQAmkx9E/JRu0DBpHxNddBmNT5hxz1mYBphJ3mfrrw==",
++            "cpu": [
++                "arm64"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "linux"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@next/swc-linux-arm64-musl": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-linux-arm64-musl/-/swc-linux-arm64-musl-14.2.15.tgz",
++            "integrity": "sha512-k5xf/tg1FBv/M4CMd8S+JL3uV9BnnRmoe7F+GWC3DxkTCD9aewFRH1s5rJ1zkzDa+Do4zyN8qD0N8c84Hu96FQ==",
++            "cpu": [
++                "arm64"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "linux"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@next/swc-linux-x64-gnu": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-14.2.15.tgz",
++            "integrity": "sha512-kE6q38hbrRbKEkkVn62reLXhThLRh6/TvgSP56GkFNhU22TbIrQDEMrO7j0IcQHcew2wfykq8lZyHFabz0oBrA==",
++            "cpu": [
++                "x64"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "linux"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@next/swc-linux-x64-musl": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-linux-x64-musl/-/swc-linux-x64-musl-14.2.15.tgz",
++            "integrity": "sha512-PZ5YE9ouy/IdO7QVJeIcyLn/Rc4ml9M2G4y3kCM9MNf1YKvFY4heg3pVa/jQbMro+tP6yc4G2o9LjAz1zxD7tQ==",
++            "cpu": [
++                "x64"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "linux"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@next/swc-win32-arm64-msvc": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-win32-arm64-msvc/-/swc-win32-arm64-msvc-14.2.15.tgz",
++            "integrity": "sha512-2raR16703kBvYEQD9HNLyb0/394yfqzmIeyp2nDzcPV4yPjqNUG3ohX6jX00WryXz6s1FXpVhsCo3i+g4RUX+g==",
++            "cpu": [
++                "arm64"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "win32"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@next/swc-win32-ia32-msvc": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-win32-ia32-msvc/-/swc-win32-ia32-msvc-14.2.15.tgz",
++            "integrity": "sha512-fyTE8cklgkyR1p03kJa5zXEaZ9El+kDNM5A+66+8evQS5e/6v0Gk28LqA0Jet8gKSOyP+OTm/tJHzMlGdQerdQ==",
++            "cpu": [
++                "ia32"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "win32"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@next/swc-win32-x64-msvc": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-14.2.15.tgz",
++            "integrity": "sha512-SzqGbsLsP9OwKNUG9nekShTwhj6JSB9ZLMWQ8g1gG6hdE5gQLncbnbymrwy2yVmH9nikSLYRYxYMFu78Ggp7/g==",
++            "cpu": [
++                "x64"
++            ],
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "win32"
++            ],
++            "engines": {
++                "node": ">= 10"
++            }
++        },
++        "node_modules/@swc/counter": {
++            "version": "0.1.3",
++            "resolved": "https://registry.npmjs.org/@swc/counter/-/counter-0.1.3.tgz",
++            "integrity": "sha512-e2BR4lsJkkRlKZ/qCHPw9ZaSxc0MVUd7gtbtaB7aMvHeJVYe8sOB8DBZkP2DtISHGSku9sCK6T6cnY0CtXrOCQ==",
++            "license": "Apache-2.0"
++        },
++        "node_modules/@swc/helpers": {
++            "version": "0.5.5",
++            "resolved": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.5.tgz",
++            "integrity": "sha512-KGYxvIOXcceOAbEk4bi/dVLEK9z8sZ0uBB3Il5b1rhfClSpcX0yfRO0KmTkqR2cnQDymwLB+25ZyMzICg/cm/A==",
++            "license": "Apache-2.0",
++            "dependencies": {
++                "@swc/counter": "^0.1.3",
++                "tslib": "^2.4.0"
++            }
++        },
++        "node_modules/busboy": {
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/busboy/-/busboy-1.6.0.tgz",
++            "integrity": "sha512-8SFQbg/0hQ9xy3UNTB0YEnsNBbWfhf7RtnzpL7TkBiTBRfrQ9Fxcnz7VJsleJpyp6rVLvXiuORqjlHi5q+PYuA==",
++            "dependencies": {
++                "streamsearch": "^1.1.0"
++            },
++            "engines": {
++                "node": ">=10.16.0"
++            }
++        },
++        "node_modules/caniuse-lite": {
++            "version": "1.0.30001833",
++            "resolved": "https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001833.tgz",
++            "integrity": "sha512-XJcnnYFV24XmwtjzSWuL0kXxIzVT7o7V3FQevoF/jfMn4AYLhr3FGXAzUwyS82mXyVW6X9i9rb4SgB/jUPPYFA==",
++            "funding": [
++                {
++                    "type": "opencollective",
++                    "url": "https://opencollective.com/browserslist"
++                },
++                {
++                    "type": "tidelift",
++                    "url": "https://tidelift.com/funding/github/npm/caniuse-lite"
++                },
++                {
++                    "type": "github",
++                    "url": "https://github.com/sponsors/ai"
++                }
++            ],
++            "license": "CC-BY-4.0"
++        },
++        "node_modules/client-only": {
++            "version": "0.0.1",
++            "resolved": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz",
++            "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
++            "license": "MIT"
++        },
++        "node_modules/graceful-fs": {
++            "version": "4.2.12",
++            "resolved": "https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz",
++            "integrity": "sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==",
++            "license": "BlueOak-1.0.0"
++        },
++        "node_modules/gsap": {
++            "version": "3.12.5",
++            "resolved": "https://registry.npmjs.org/gsap/-/gsap-3.12.5.tgz",
++            "integrity": "sha512-srBfnk4n+Oe/ZnMIOXt3gT605BX9x5+rh/prT2F1SsNJsU1XuMiP0E2aptW481OnonOGACZWBqseH5Z7csHxhQ==",
++            "license": "Standard 'no charge' license: https://gsap.com/standard-license. Club GSAP members get more: https://gsap.com/licensing/. Why GreenSock doesn't employ an MIT license: https://gsap.com/why-license/"
++        },
++        "node_modules/js-tokens": {
++            "version": "4.0.0",
++            "resolved": "https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz",
++            "integrity": "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==",
++            "license": "MIT"
++        },
++        "node_modules/lenis": {
++            "version": "1.1.13",
++            "resolved": "https://registry.npmjs.org/lenis/-/lenis-1.1.13.tgz",
++            "integrity": "sha512-iny+vWwUHcZGbJz+p2I75H1muLBRZqSG7t04jnhA+CWOQDFL1vt9bsZDwPPtYEmYVVvqAdo5MbXVFzNOlbgUkQ==",
++            "license": "MIT",
++            "dependencies": {
++                "@darkroom.engineering/tempus": "^0.0.46"
++            },
++            "funding": {
++                "type": "github",
++                "url": "https://github.com/sponsors/darkroomengineering"
++            },
++            "peerDependencies": {
++                "react": ">=17.0.0",
++                "react-dom": ">=17.0.0"
++            },
++            "peerDependenciesMeta": {
++                "react": {
++                    "optional": true
++                },
++                "react-dom": {
++                    "optional": true
++                }
++            }
++        },
++        "node_modules/loose-envify": {
++            "version": "1.4.0",
++            "resolved": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz",
++            "integrity": "sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==",
++            "license": "MIT",
++            "dependencies": {
++                "js-tokens": "^3.0.0 || ^4.0.0"
++            },
++            "bin": {
++                "loose-envify": "cli.js"
++            }
++        },
++        "node_modules/nanoid": {
++            "version": "3.3.20",
++            "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
++            "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
++            "funding": [
++                {
++                    "type": "github",
++                    "url": "https://github.com/sponsors/ai"
++                }
++            ],
++            "license": "MIT",
++            "bin": {
++                "nanoid": "bin/nanoid.cjs"
++            },
++            "engines": {
++                "node": "^10 || ^12 || ^13.7 || ^14 || >=15.0.1"
++            }
++        },
++        "node_modules/next": {
++            "version": "14.2.15",
++            "resolved": "https://registry.npmjs.org/next/-/next-14.2.15.tgz",
++            "integrity": "sha512-h9ctmOokpoDphRvMGnwOJAedT6zKhwqyZML9mDtspgf4Rh3Pn7UTYKqePNoDvhsWBAO5GoPNYshnAUGIazVGmw==",
++            "deprecated": "This version has a security vulnerability. Please upgrade to a patched version. See https://nextjs.org/blog/security-update-2025-12-11 for more details.",
++            "license": "MIT",
++            "dependencies": {
++                "@next/env": "14.2.15",
++                "@swc/helpers": "0.5.5",
++                "busboy": "1.6.0",
++                "caniuse-lite": "^1.0.30001579",
++                "graceful-fs": "^4.2.11",
++                "postcss": "8.4.31",
++                "styled-jsx": "5.1.1"
++            },
++            "bin": {
++                "next": "dist/bin/next"
++            },
++            "engines": {
++                "node": ">=18.17.0"
++            },
++            "optionalDependencies": {
++                "@next/swc-darwin-arm64": "14.2.15",
++                "@next/swc-darwin-x64": "14.2.15",
++                "@next/swc-linux-arm64-gnu": "14.2.15",
++                "@next/swc-linux-arm64-musl": "14.2.15",
++                "@next/swc-linux-x64-gnu": "14.2.15",
++                "@next/swc-linux-x64-musl": "14.2.15",
++                "@next/swc-win32-arm64-msvc": "14.2.15",
++                "@next/swc-win32-ia32-msvc": "14.2.15",
++                "@next/swc-win32-x64-msvc": "14.2.15"
++            },
++            "peerDependencies": {
++                "@opentelemetry/api": "^1.1.0",
++                "@playwright/test": "^1.41.2",
++                "react": "^18.2.0",
++                "react-dom": "^18.2.0",
++                "sass": "^1.3.0"
++            },
++            "peerDependenciesMeta": {
++                "@opentelemetry/api": {
++                    "optional": true
++                },
++                "@playwright/test": {
++                    "optional": true
++                },
++                "sass": {
++                    "optional": true
++                }
++            }
++        },
++        "node_modules/picocolors": {
++            "version": "1.1.1",
++            "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
++            "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
++            "license": "ISC"
++        },
++        "node_modules/postcss": {
++            "version": "8.4.31",
++            "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.4.31.tgz",
++            "integrity": "sha512-PS08Iboia9mts/2ygV3eLpY5ghnUcfLV/EXTOW1E2qYxJKGGBUtNjN76FYHnMs36RmARn41bC0AZmn+rR0OVpQ==",
++            "funding": [
++                {
++                    "type": "opencollective",
++                    "url": "https://opencollective.com/postcss/"
++                },
++                {
++                    "type": "tidelift",
++                    "url": "https://tidelift.com/funding/github/npm/postcss"
++                },
++                {
++                    "type": "github",
++                    "url": "https://github.com/sponsors/ai"
++                }
++            ],
++            "license": "MIT",
++            "dependencies": {
++                "nanoid": "^3.3.6",
++                "picocolors": "^1.0.0",
++                "source-map-js": "^1.0.2"
++            },
++            "engines": {
++                "node": "^10 || ^12 || >=14"
++            }
++        },
++        "node_modules/react": {
++            "version": "18.3.1",
++            "resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
++            "integrity": "sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==",
++            "license": "MIT",
++            "dependencies": {
++                "loose-envify": "^1.1.0"
++            },
++            "engines": {
++                "node": ">=0.10.0"
++            }
++        },
++        "node_modules/react-dom": {
++            "version": "18.3.1",
++            "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
++            "integrity": "sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==",
++            "license": "MIT",
++            "dependencies": {
++                "loose-envify": "^1.1.0",
++                "scheduler": "^0.23.2"
++            },
++            "peerDependencies": {
++                "react": "^18.3.1"
++            }
++        },
++        "node_modules/scheduler": {
++            "version": "0.23.2",
++            "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.23.2.tgz",
++            "integrity": "sha512-UOShsPwz7NrMUqhR6t0hWjFduvOzbtv7toDH1/hIrfRNIDBnnBWd0CwJTGvTpngVlmwGCdP9/Zl/tVrDqcuYzQ==",
++            "license": "MIT",
++            "dependencies": {
++                "loose-envify": "^1.1.0"
++            }
++        },
++        "node_modules/source-map-js": {
++            "version": "1.3.0",
++            "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
++            "integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
++            "license": "BSD-3-Clause",
++            "engines": {
++                "node": ">=6.0.0"
++            }
++        },
++        "node_modules/streamsearch": {
++            "version": "1.1.0",
++            "resolved": "https://registry.npmjs.org/streamsearch/-/streamsearch-1.1.0.tgz",
++            "integrity": "sha512-Mcc5wHehp9aXz1ax6bZUyY5afg9u2rv5cqQI3mRrYkGC8rW2hM02jWuwjtL++LS5qinSyhj2QfLyNsuc+VsExg==",
++            "engines": {
++                "node": ">=10.0.0"
++            }
++        },
++        "node_modules/styled-jsx": {
++            "version": "5.1.1",
++            "resolved": "https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.1.tgz",
++            "integrity": "sha512-pW7uC1l4mBZ8ugbiZrcIsiIvVx1UmTfw7UkC3Um2tmfUq9Bhk8IiyEIPl6F8agHgjzku6j0xQEZbfA5uSgSaCw==",
++            "license": "MIT",
++            "dependencies": {
++                "client-only": "0.0.1"
++            },
++            "engines": {
++                "node": ">= 12.0.0"
++            },
++            "peerDependencies": {
++                "react": ">= 16.8.0 || 17.x.x || ^18.0.0-0"
++            },
++            "peerDependenciesMeta": {
++                "@babel/core": {
++                    "optional": true
++                },
++                "babel-plugin-macros": {
++                    "optional": true
++                }
++            }
++        },
++        "node_modules/tslib": {
++            "version": "2.9.1",
++            "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
++            "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
++            "license": "0BSD"
+         }
+-      }
+-    },
+-    "node_modules/tslib": {
+-      "version": "2.9.1",
+-      "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+-      "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
+-      "license": "0BSD"
+     }
+-  }
+ }
+-- 
+2.43.0
+
