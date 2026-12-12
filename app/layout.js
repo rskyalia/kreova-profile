@@ -1,27 +1,20 @@
 import './globals.css';
-import './theme.css';
+const title = 'Kreova Studio | Creative Ideas, Digital Impact';
+const description = 'Creative studio di Malang untuk website, identitas visual, dan desain media sosial.';
 export const metadata = {
-  title: 'Kreova Studio — Creative Ideas, Digital Impact.',
-  description:
-    'Creative innovation studio di Malang: Website Development, Social Media Design, Digital Creative Solutions.',
-  icons: {
-    icon: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐈‍⬛</text></svg>',
-  },
+  metadataBase: new URL('https://kreovaprofile.vercel.app'),
+  title,
+  description,
+  openGraph: { title, description, images: ['/logo.png'], locale: 'id_ID', type: 'website' },
+  icons: { icon: '/cats/c4.png' },
 };
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-  themeColor: '#6C151E',
-};
+export const viewport = { themeColor: '#6C151E' };
 export default function RootLayout({ children }) {
   return (
     <html lang="id">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Instrument+Serif:ital@0;1&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;900&family=Instrument+Serif:ital@0;1&display=swap"
           rel="stylesheet"
         />
       </head>
