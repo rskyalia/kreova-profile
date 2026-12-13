@@ -16,9 +16,9 @@ export const Mock = ({ p }) => {
   // If project has actual images, show the first one
   if (p.images && p.images.length > 0) {
     return (
-      <div className={'mock ' + p.tone}>
+      <div className={'mock shot ' + p.tone}>
         <div className="screen real" data-p>
-          <img src={p.images[0]} alt={p.title} />
+          <img src={p.images[0]} alt={p.title} width="1920" height="1080" loading="lazy" decoding="async" />
         </div>
         <span>Project</span>
       </div>

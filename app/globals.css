@@ -217,6 +217,38 @@ h1 {
   margin: 4% 0 0 auto;
   color: var(--bordo);
 }
+/* kartu dengan screenshot asli: bingkai browser, rasio 16:9 agar tidak terpotong */
+.mock.shot {
+  aspect-ratio: 16 / 9;
+  padding: 7% 7% 0;
+}
+.mock.shot .screen.real {
+  height: auto;
+  padding: 0;
+  background: #101a18;
+  border-top: 0;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.55);
+}
+.mock.shot .screen.real::before {
+  content: "";
+  display: block;
+  height: 22px;
+  background:
+    radial-gradient(circle at 16px 11px, #e0674f 4px, transparent 4.5px),
+    radial-gradient(circle at 30px 11px, #d99a2b 4px, transparent 4.5px),
+    radial-gradient(circle at 44px 11px, #a9bfa4 4px, transparent 4.5px),
+    #1b2a27;
+}
+.mock.shot .screen.real img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+}
 .mock > span {
   position: absolute;
   right: 12px;
