@@ -16,16 +16,43 @@ export const projects = [
     cn: 'c2',
     tone: 'bordo',
     images: [
-      '/work/kedairasa/Screenshot (1563).png',
-      '/work/kedairasa/Screenshot (1564).png',
-      '/work/kedairasa/Screenshot (1565).png',
-      '/work/kedairasa/Screenshot (1566).png',
-      '/work/kedairasa/Screenshot (1567).png',
-      '/work/kedairasa/Screenshot (1568).png',
-      '/work/kedairasa/Screenshot (1569).png',
-      '/work/kedairasa/Screenshot (1570).png',
-      '/work/kedairasa/Screenshot (1571).png',
+      '/work/kedairasa/01-hero.png',
+      '/work/kedairasa/02-burgers.png',
+      '/work/kedairasa/03-shawarma.png',
+      '/work/kedairasa/04-pizza.png',
+      '/work/kedairasa/05-rolls.png',
+      '/work/kedairasa/06-drinks.png',
+      '/work/kedairasa/07-cerita.png',
+      '/work/kedairasa/08-pesan.png',
+      '/work/kedairasa/09-penutup.png',
     ],
+    // Susunan galeri: gambar pertama jadi cover, sisanya dikelompokkan per tema.
+    // span: 'half' = 2 kolom per baris, 'third' = 3 kolom per baris.
+    gallery: {
+      cover: { src: '/work/kedairasa/01-hero.png', alt: 'Halaman utama Kedai Rasa' },
+      groups: [
+        {
+          title: 'Menu Showcase',
+          note: 'Setiap kategori punya warna dan visual produk sendiri, supaya menu terasa hidup.',
+          items: [
+            { src: '/work/kedairasa/02-burgers.png', title: 'Burgers', caption: 'Latar oranye hangat dengan model 3D burger dan daftar menu kaca.', span: 'half' },
+            { src: '/work/kedairasa/03-shawarma.png', title: 'Shawarma', caption: 'Nuansa hijau tua yang tenang, dengan tipografi besar sebagai ornamen.', span: 'half' },
+            { src: '/work/kedairasa/04-pizza.png', title: 'Pizza', caption: 'Kuning cerah untuk menu berbagi bersama.', span: 'third' },
+            { src: '/work/kedairasa/05-rolls.png', title: 'Rolls', caption: 'Merah terakota dengan visual sushi roll yang dekat dan detail.', span: 'third' },
+            { src: '/work/kedairasa/06-drinks.png', title: 'Drinks', caption: 'Biru kontras untuk kategori minuman yang segar.', span: 'third' },
+          ],
+        },
+        {
+          title: 'Cerita & Pemesanan',
+          note: 'Dari cerita kedai sampai keranjang pesanan, alurnya dibuat singkat dan jelas.',
+          items: [
+            { src: '/work/kedairasa/07-cerita.png', title: 'Cerita Kedai', caption: 'Kartu bernomor yang menceritakan keunggulan kedai.', span: 'third' },
+            { src: '/work/kedairasa/08-pesan.png', title: 'Pesan Menu', caption: 'Pencarian, filter kategori, dan keranjang dalam satu halaman.', span: 'third' },
+            { src: '/work/kedairasa/09-penutup.png', title: 'Penutup', caption: 'Pesan penutup yang kuat, lengkap dengan kredit model 3D.', span: 'third' },
+          ],
+        },
+      ],
+    },
     details: {
       year: '2026',
       client: 'Concept Project',

@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function WorkDetailClient({ children }) {
   const rootRef = useRef(null);
@@ -97,22 +99,28 @@ export default function WorkDetailClient({ children }) {
         },
       });
 
-      // Gallery images parallax effect
-      gsap.utils.toArray('.gallery-item img').forEach((img) => {
-        gsap.fromTo(
-          img,
-          { yPercent: 8 },
-          {
-            yPercent: -8,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: img.parentElement,
-              scrub: true,
-              start: 'top bottom',
-              end: 'bottom top',
-            },
-          }
-        );
+      // Cover reveal
+      const cover = document.querySelector('.project-cover .frame');
+      if (cover) {
+        gsap.from(cover, {
+          y: 60,
+          scale: 0.96,
+          opacity: 0,
+          duration: 1.1,
+          ease: 'power3.out',
+          delay: 0.9,
+        });
+      }
+
+      // Judul grup galeri
+      gsap.utils.toArray('.group-head').forEach((el) => {
+        gsap.from(el, {
+          y: 30,
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%' },
+        });
       });
 
       // Footer reveal

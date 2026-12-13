@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { projects } from '../../../components/content';
 import { Mock, Cat } from '../../../components/ui';
 import WorkDetailClient from '../../../components/WorkDetailClient';
+import WorkGallery from '../../../components/WorkGallery';
 import AnimationProvider from '../../../components/animations/AnimationProvider';
 import Navbar from '../../../components/layout/Navbar';
 import Footer from '../../../components/layout/Footer';
@@ -47,6 +48,18 @@ export default function Work({ params }) {
         <p className="lead">{p.desc}</p>
       </header>
 
+      {/* Cover */}
+      {p.gallery?.cover && (
+        <section className="project-cover" style={{ '--tone': `var(--${p.tone})` }}>
+          <div className="frame" data-cover>
+            <span className="bar" aria-hidden="true">
+              <i /><i /><i />
+            </span>
+            <img src={p.gallery.cover.src} alt={p.gallery.cover.alt} width="1920" height="1080" />
+          </div>
+        </section>
+      )}
+
       {/* Project Details */}
       {p.details && (
         <section className="project-info">
@@ -86,18 +99,21 @@ export default function Work({ params }) {
         <section className="project-story">
           {p.details.challenge && (
             <div className="story-block">
+              <span className="num">01</span>
               <h2>Challenge</h2>
               <p>{p.details.challenge}</p>
             </div>
           )}
           {p.details.solution && (
             <div className="story-block">
+              <span className="num">02</span>
               <h2>Solution</h2>
               <p>{p.details.solution}</p>
             </div>
           )}
           {p.details.result && (
             <div className="story-block">
+              <span className="num">03</span>
               <h2>Result</h2>
               <p>{p.details.result}</p>
             </div>
@@ -106,14 +122,21 @@ export default function Work({ params }) {
       )}
 
       {/* Images Gallery */}
-      {hasRealContent ? (
+      {p.gallery ? (
+        <WorkGallery title={p.title} groups={p.gallery.groups} />
+      ) : hasRealContent ? (
         <section className="project-gallery">
           <h2>Project Gallery</h2>
           <div className="gallery-grid">
             {p.images.map((img, i) => (
-              <div key={i} className="gallery-item" data-r>
-                <img src={img} alt={`${p.title} - Screenshot ${i + 1}`} loading="lazy" />
-              </div>
+              <figure key={i} className="gallery-item span-half" data-r>
+                <div className="frame">
+                  <span className="bar" aria-hidden="true">
+                    <i /><i /><i />
+                  </span>
+                  <img src={img} alt={`${p.title} - Screenshot ${i + 1}`} loading="lazy" />
+                </div>
+              </figure>
             ))}
           </div>
         </section>
@@ -124,12 +147,18 @@ export default function Work({ params }) {
         </section>
       )}
 
-      <footer className="project-footer">
+      <div className="project-footer">
         <Cat n={p.cn} className="big" />
-        <a href="/#work" className="btn">
-          Lihat Proyek Lainnya
-        </a>
-      </footer>
+        <h2>Punya ide serupa untuk bisnis Anda?</h2>
+        <div className="cta">
+          <a href="/#contact" className="btn alt">
+            Diskusikan Proyek
+          </a>
+          <a href="/#work" className="btn">
+            Lihat Proyek Lainnya
+          </a>
+        </div>
+      </div>
         </main>
       </WorkDetailClient>
       <Footer />
