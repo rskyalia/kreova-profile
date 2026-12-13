@@ -791,6 +791,10 @@ body.cur,body.cur a,body.cur button{cursor:none}
 }
 
 /* --- galeri --- */
+.work-detail .w {
+  padding-right: 0.08em;
+  margin-right: -0.08em;
+}
 .work-detail .project-gallery {
   padding: 0;
   margin-bottom: 80px;
@@ -810,9 +814,21 @@ body.cur,body.cur a,body.cur button{cursor:none}
   align-items: baseline;
   justify-content: space-between;
   gap: 8px 40px;
+  --line: 1;
+  position: relative;
   padding-bottom: 16px;
   margin-bottom: 32px;
-  border-bottom: 1px solid #6c151e26;
+}
+.work-detail .group-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #6c151e26;
+  transform: scaleX(var(--line));
+  transform-origin: left;
 }
 .work-detail .group-head h3 {
   font: italic 400 clamp(1.8rem, 3.2vw, 2.6rem) / 1 var(--serif);

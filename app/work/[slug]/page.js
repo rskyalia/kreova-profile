@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { projects } from '../../../components/content';
-import { Mock, Cat } from '../../../components/ui';
+import { Mock, Cat, W } from '../../../components/ui';
 import WorkDetailClient from '../../../components/WorkDetailClient';
 import WorkGallery from '../../../components/WorkGallery';
 import AnimationProvider from '../../../components/animations/AnimationProvider';
@@ -44,7 +44,9 @@ export default function Work({ params }) {
           <span className="category">{p.cat}</span>
           {p.details?.year && <span className="year">{p.details.year}</span>}
         </div>
-        <h1>{p.title}</h1>
+        <h1>
+          <W t={p.title} />
+        </h1>
         <p className="lead">{p.desc}</p>
       </header>
 
@@ -149,7 +151,9 @@ export default function Work({ params }) {
 
       <div className="project-footer">
         <Cat n={p.cn} className="big" />
-        <h2>Punya ide serupa untuk bisnis Anda?</h2>
+        <h2>
+          <W t="Punya ide serupa untuk bisnis Anda?" />
+        </h2>
         <div className="cta">
           <a href="/#contact" className="btn alt">
             Diskusikan Proyek
