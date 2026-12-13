@@ -12,15 +12,30 @@ export const Head = ({ title, accent, children }) => (
     {children && <p data-r>{children}</p>}
   </header>
 );
-export const Mock = ({ p }) => (
-  <div className={'mock ' + p.tone}>
-    <div className="screen" data-p>
-      <b>{p.title}</b>
-      <Cat n={p.cn} />
+export const Mock = ({ p }) => {
+  // If project has actual images, show the first one
+  if (p.images && p.images.length > 0) {
+    return (
+      <div className={'mock ' + p.tone}>
+        <div className="screen real" data-p>
+          <img src={p.images[0]} alt={p.title} />
+        </div>
+        <span>Project</span>
+      </div>
+    );
+  }
+  
+  // Otherwise show concept placeholder
+  return (
+    <div className={'mock ' + p.tone}>
+      <div className="screen" data-p>
+        <b>{p.title}</b>
+        <Cat n={p.cn} />
+      </div>
+      <span>Konsep</span>
     </div>
-    <span>Konsep</span>
-  </div>
-);
+  );
+};
 export const ProjectCard = ({ p }) => (
   <article className="card" data-r>
     <Link href={`/work/${p.slug}`}>

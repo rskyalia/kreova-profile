@@ -1,0 +1,215 @@
+From a351511cfcdd9d7996119fce59e8993855b1b5fc Mon Sep 17 00:00:00 2001
+From: Kreova <kreova@example.com>
+Date: Sat, 12 Dec 2026 19:17:21 +0000
+Subject: [PATCH] style: kembalikan Home, Marquee, Work, dan Services ke
+ tampilan versi pertama
+
+---
+ app/globals.css                             | 29 ++++++++++++
+ components/animations/AnimationProvider.jsx | 14 +++---
+ components/sections/Hero.jsx                | 42 ++++--------------
+ components/sections/index.jsx               | 49 ++++++++-------------
+ components/ui/index.jsx                     |  2 +-
+ 5 files changed, 65 insertions(+), 71 deletions(-)
+
+diff --git a/app/globals.css b/app/globals.css
+index f3359f7..4590c93 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -411,3 +411,32 @@ details ul {
+ #bar{position:fixed;top:0;left:0;z-index:120;width:100%;height:4px;background:var(--saffron);transform:scaleX(0);transform-origin:0 50%}
+ #services{position:relative;overflow:hidden}
+ .run{position:absolute;left:-160px;bottom:24px;width:clamp(80px,9vw,130px);color:var(--bordo);pointer-events:none}
++
++/* ===== Home, Work, Services: tampilan versi pertama ===== */
++.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;padding:130px clamp(20px,6vw,96px) 70px;background:var(--cream)}
++.hero .logo{width:min(80vw,640px);height:auto}
++.hero .t{margin:2.2rem 0 0;font-size:clamp(1.8rem,4.2vw,3.4rem);line-height:1;color:var(--bordo)}
++.hero .t em{color:var(--bordo)}
++.hero .sub{margin-top:1.4rem;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
++.hero .f{position:absolute;color:var(--green)}
++.hero .f1{width:clamp(110px,16vw,240px);left:max(2vw,calc((100vw - 1240px)/2));bottom:6vh}
++.hero .f2{width:clamp(120px,17vw,260px);right:max(2vw,calc((100vw - 1240px)/2));bottom:5vh;color:var(--bordo)}
++.hero .f3{width:clamp(70px,9vw,140px);right:calc(50% - 360px);top:16vh;color:var(--bordo)}
++@media(max-width:900px){.hero .f3{display:none}.hero .f1,.hero .f2{width:28vw;bottom:2vh}.hero{padding-bottom:22vw}}
++.mq{transform:rotate(-1.5deg);margin:0 -3vw;padding:26px 0;position:relative;z-index:3}
++.mq span{text-transform:uppercase;font-weight:900;letter-spacing:-.03em;font-style:normal;font-family:inherit;padding-right:0;display:flex;align-items:center}
++.mq span::after{content:"✦";font-family:var(--serif);font-weight:400;padding:0 48px}
++.eyebrow{font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;font-weight:900;opacity:.7;margin-bottom:1.2rem}
++#work .mock{border-radius:28px}
++#services{background:var(--bordo);color:var(--cream)}
++#services em{color:inherit}
++#services h2{font-size:clamp(2.4rem,6.4vw,5.8rem);line-height:.95}
++#services .head{margin-bottom:0}
++.sv{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:clamp(40px,6vw,80px)}
++.pc{display:flex;flex-direction:column;gap:12px;padding:32px 28px;border-radius:30px;background:var(--cream);color:var(--bordo)}
++.pc.hl{background:var(--green);color:var(--cream)}
++.pc small{font-size:.72rem;letter-spacing:.2em;font-weight:900;text-transform:uppercase;opacity:.7}
++.pc h3{font-size:2rem}.pc p{line-height:1.5;opacity:.9}
++.pc .pr{margin-top:auto;padding-top:24px;font-size:clamp(1.5rem,2.4vw,2.1rem);font-weight:900;letter-spacing:-.03em;line-height:1.1;border-top:1.5px solid currentColor}
++.pc .pr span{font:italic 1.1rem var(--serif);letter-spacing:0}
++@media(max-width:900px){.sv{grid-template-columns:1fr}}
+diff --git a/components/animations/AnimationProvider.jsx b/components/animations/AnimationProvider.jsx
+index ccc520c..6cecc99 100644
+--- a/components/animations/AnimationProvider.jsx
++++ b/components/animations/AnimationProvider.jsx
+@@ -52,12 +52,14 @@ export default function AnimationProvider({ children }) {
+         .to('#loader', { yPercent: -100, duration: 0.9, ease: 'power4.inOut' })
+         .set('#loader', { display: 'none' })
+         .from('nav', { y: -80, opacity: 0, duration: 0.7, ease: 'power3.out' }, '-=.4')
+-        .from('.hero img', { y: 40, opacity: 0, duration: 0.8, ease: 'power3.out' }, '-=.5')
+-        .from('[data-h]', { yPercent: 110, rotation: 3, stagger: 0.12, duration: 1, ease: 'power4.out' }, '-=.5')
+-        .from('.hero .btn', { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out' }, '-=.5')
+-        .from('.hero .stack .mock', { y: 120, opacity: 0, scale: 0.85, stagger: 0.15, duration: 1, ease: 'power3.out' }, '<')
+-        .from('.hero .float', { scale: 0, rotation: -40, duration: 0.9, ease: 'back.out(2)' }, '-=.5');
+-      gsap.to('.hero .float', { y: -16, rotation: 5, duration: 2.2, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
++        .from('.hero .logo', { y: 80, opacity: 0, duration: 1, ease: 'power4.out' }, '-=.4')
++        .from('.hero .t, .hero .sub', { y: 30, opacity: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out' }, '-=.6')
++        .from('.hero .f', { scale: 0, rotation: -25, stagger: 0.15, duration: 0.9, ease: 'back.out(1.8)' }, '-=.6');
++      gsap.to('.hero .f1', { y: -18, rotation: 4, duration: 2.4, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
++      gsap.to('.hero .f2', { y: -10, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
++      gsap.to('.hero .f3', { y: 14, rotation: -8, duration: 2.1, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 4.6 });
++      gsap.to('.hero .logo', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
++      gsap.fromTo('.mq', { rotation: -1.5 }, { rotation: 1.5, ease: 'none', scrollTrigger: { trigger: '.mq', start: 'top bottom', end: 'bottom top', scrub: true } });
+ 
+       /* ---------- progress bar & nav auto-hide ---------- */
+       gsap.to('#bar', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+diff --git a/components/sections/Hero.jsx b/components/sections/Hero.jsx
+index c8dabdf..56c615c 100644
+--- a/components/sections/Hero.jsx
++++ b/components/sections/Hero.jsx
+@@ -1,40 +1,16 @@
+ import Image from 'next/image';
+-import { projects } from '../content';
+-import { Cat, Mock } from '../ui';
++import { Cat } from '../ui';
+ export default function Hero() {
+   return (
+     <section id="home" className="hero">
+-      <div>
+-        <Image
+-          src="/logo.png"
+-          alt="Kreova Studio"
+-          width={220}
+-          height={90}
+-          priority
+-          style={{ height: 'auto' }}
+-        />
+-        <h1>
+-          {['Ideas that move', 'businesses.', 'Designed to make', 'an impact.'].map((l, i) => (
+-            <span className="ln" key={l}>
+-              <span data-h>{i > 1 ? <em>{l}</em> : l}</span>
+-            </span>
+-          ))}
+-        </h1>
+-        <p>
+-          <a className="btn" href="/#work">
+-            Explore Our Work
+-          </a>{' '}
+-          <a className="btn alt" href="/#contact">
+-            Let’s Collaborate
+-          </a>
+-        </p>
+-      </div>
+-      <div className="stack">
+-        {projects.slice(0, 2).map((p) => (
+-          <Mock key={p.slug} p={p} />
+-        ))}
+-        <Cat n="c10" className="float" />
+-      </div>
++      <Image className="logo" src="/logo.png" alt="Kreova Studio" width={1000} height={483} priority />
++      <h1 className="t">
++        Creative Ideas, <em>Digital Impact.</em>
++      </h1>
++      <p className="sub">Creative Innovation Studio · Est. 2026</p>
++      <Cat n="c10" className="f f1" />
++      <Cat n="c3" className="f f2" />
++      <Cat n="c8" className="f f3" />
+     </section>
+   );
+ }
+diff --git a/components/sections/index.jsx b/components/sections/index.jsx
+index 2bade0a..c193a87 100644
+--- a/components/sections/index.jsx
++++ b/components/sections/index.jsx
+@@ -1,22 +1,12 @@
+ import { about, values, packages } from '../data';
+-import { contact, journal, projects, services, steps } from '../content';
+-import { Cat, Head, ProjectCard } from '../ui';
+-const words = [
+-  'Website Development',
+-  'Brand Identity',
+-  'Social Media Design',
+-  'UI/UX Design',
+-  'Digital Experience',
+-];
++import { contact, journal, projects, steps } from '../content';
++import { Cat, Head, ProjectCard, W } from '../ui';
++const words = ['Website Development', 'Social Media Design', 'Digital Creative Solutions'];
+ export const Marquee = () => (
+   <div className="mq" role="img" aria-label={words.join(', ')}>
+-    {[0, 1].map((r) => (
+-      <div key={r} aria-hidden="true">
+-        {[...words, ...words, ...words, ...words].map((w, i) => (
+-          <span key={i}>{w}</span>
+-        ))}
+-      </div>
+-    ))}
++    <div aria-hidden="true">
++      {[0, 1, 2, 3].flatMap((r) => words.map((w) => <span key={r + w}>{w}</span>))}
++    </div>
+   </div>
+ );
+ export const Portfolio = () => (
+@@ -51,24 +41,21 @@ export const About = () => (
+ );
+ export const Services = () => (
+   <section id="services">
+-    <Head title="What we" accent="make." />
+-    {services.map(([n, d, out, c]) => (
+-      <article className="row" key={n} data-r>
+-        <h3>{n}</h3>
+-        <div>
+-          <p>{d}</p>
+-          <small>{out}</small>
+-          <a href="/#contact">Diskusikan layanan ini</a>
+-        </div>
+-        <Cat n={c} />
+-      </article>
+-    ))}
+-    <div className="prices">
++    <p className="eyebrow" data-r>Services &amp; Pricing</p>
++    <header className="head">
++      <h2>
++        <W t="Paket" /> <em><W t="kreatif" /></em> <W t="untuk bisnismu." />
++      </h2>
++    </header>
++    <div className="sv">
+       {packages.map((p) => (
+-        <div key={p.name} data-r>
++        <div className={'pc' + (p.hl ? ' hl' : '')} key={p.name} data-r>
++          <small>{p.tag}</small>
+           <h3>{p.name}</h3>
+           <p>{p.desc}</p>
+-          <strong>{p.price}</strong> <small>{p.per}</small>
++          <div className="pr">
++            {p.price} <span>{p.per}</span>
++          </div>
+         </div>
+       ))}
+     </div>
+diff --git a/components/ui/index.jsx b/components/ui/index.jsx
+index 4bc056a..71fec0b 100644
+--- a/components/ui/index.jsx
++++ b/components/ui/index.jsx
+@@ -1,6 +1,6 @@
+ import { Fragment } from 'react';
+ import Link from 'next/link';
+-const W = ({ t }) => t.split(' ').map((w, i) => <Fragment key={i}><span className="w"><span>{w}</span></span>{' '}</Fragment>);
++export const W = ({ t }) => t.split(' ').map((w, i) => <Fragment key={i}><span className="w"><span>{w}</span></span>{' '}</Fragment>);
+ export const Cat = ({ n = 'c4', className = '' }) => (
+   <i aria-hidden="true" className={'cat ' + className} style={{ '--m': `url(/cats/${n}.png)` }} />
+ );
+-- 
+2.43.0
+

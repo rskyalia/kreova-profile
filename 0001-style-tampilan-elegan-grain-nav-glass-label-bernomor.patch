@@ -1,0 +1,178 @@
+From d088510819601d98aa002eedddb570993b88cf8c Mon Sep 17 00:00:00 2001
+From: Kreova <kreova@example.com>
+Date: Sat, 12 Dec 2026 19:27:36 +0000
+Subject: [PATCH] style: tampilan elegan - grain, nav glass, label bernomor,
+ kartu editorial, kursor kustom, wordmark footer
+
+---
+ app/globals.css                             | 74 +++++++++++++++++++++
+ components/animations/AnimationProvider.jsx | 23 +++++++
+ components/layout/Footer.jsx                |  1 +
+ package-lock.json                           |  2 -
+ 4 files changed, 98 insertions(+), 2 deletions(-)
+
+diff --git a/app/globals.css b/app/globals.css
+index 4590c93..7472dba 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -440,3 +440,77 @@ details ul {
+ .pc .pr{margin-top:auto;padding-top:24px;font-size:clamp(1.5rem,2.4vw,2.1rem);font-weight:900;letter-spacing:-.03em;line-height:1.1;border-top:1.5px solid currentColor}
+ .pc .pr span{font:italic 1.1rem var(--serif);letter-spacing:0}
+ @media(max-width:900px){.sv{grid-template-columns:1fr}}
++
++/* ===== Elegant layer ===== */
++::selection{background:var(--saffron);color:var(--green)}
++html{scrollbar-color:var(--bordo) var(--milk)}
++body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.09;mix-blend-mode:multiply;
++background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
++h2{letter-spacing:-.045em;line-height:.92}
++h2 em,h1 em{font-size:1.05em;letter-spacing:-.02em}
++/* label bernomor di tiap section */
++.head::before{display:block;margin-bottom:22px;font:900 .72rem/1 Archivo,system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;opacity:.65}
++#work .head::before{content:"01 — Selected Work"}
++#about .head::before{content:"02 — About the Studio"}
++.sage .head::before{content:"04 — Process"}
++#journal .head::before{content:"05 — Journal"}
++#contact .head::before{content:"06 — Contact"}
++.head p{font-size:1.1rem;line-height:1.7;opacity:.85}
++/* nav */
++nav{padding:10px 12px 10px 24px;border:1px solid #f5dabf2e;box-shadow:0 18px 40px -22px #0f3d3a99;background:#6c151ed9;backdrop-filter:blur(14px) saturate(1.2)}
++nav>a{font:900 1.15rem Archivo,system-ui,sans-serif;letter-spacing:-.03em}
++nav>a em{font-size:1.2em}
++nav ul{gap:6px}
++nav ul a{display:block;padding:8px 16px;border-radius:99px;font-size:.74rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transition:background .3s}
++nav ul a:hover{background:#f5dabf22}
++nav ul a[aria-current]{background:var(--cream);color:var(--bordo)}
++/* hero */
++.hero{background:radial-gradient(55% 50% at 50% 42%,#fcecd9 0%,#fcecd900 72%),var(--cream)}
++.hero::before{content:"";position:absolute;left:50%;top:48%;width:min(92vw,860px);aspect-ratio:1;translate:-50% -50%;border:1px solid #6c151e26;border-radius:50%;box-shadow:0 0 0 clamp(30px,6vw,80px) #6c151e0a;pointer-events:none}
++.hero .t{font-weight:900}
++.hero::after{content:"Scroll";position:absolute;left:50%;bottom:20px;translate:-50% 0;font-size:.66rem;letter-spacing:.32em;text-transform:uppercase;font-weight:900;color:var(--bordo);animation:hint 2.4s ease-in-out infinite}
++@keyframes hint{50%{opacity:.25}}
++/* marquee */
++.mq{box-shadow:0 20px 50px -25px #6c151e99}
++.mq span{font-size:clamp(1.4rem,3.2vw,2.5rem);font-weight:800}
++/* work */
++.card .mock{box-shadow:0 30px 60px -34px #0f3d3a99;transition:box-shadow .5s}
++.card a:hover .mock{box-shadow:0 44px 70px -30px #6c151ecc}
++.card h3{margin-top:22px;font-size:clamp(1.7rem,3vw,2.7rem)}
++.card p{font-size:.95rem;opacity:.75}
++.card p+p{max-width:44ch;margin-top:8px;opacity:.9}
++.card u{display:inline-block;margin-top:16px;text-decoration:none;font-size:.78rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:6px;transition:background-size .4s}
++.card u::after{content:" →"}
++.card a:hover u{background-size:0 1px;background-position:100% 100%}
++/* about + journal: daftar editorial */
++.dark{background:radial-gradient(60% 70% at 88% 0%,#6c151e8c,#6c151e00 65%),radial-gradient(40% 50% at 0% 100%,#d99a2b1f,#d99a2b00 70%),var(--green)}
++.list li{display:grid;grid-template-columns:1fr 1.5fr;gap:12px 32px;align-items:baseline;padding:30px 0;border-top:1px solid #f5dabf33;transition:padding .4s,background .4s}
++#journal .list li,.sage .list li{border-top-color:#0f3d3a40}
++.list li:hover{padding-left:18px;background:#f5dabf10}
++#journal .list li:hover{background:#6c151e0d}
++.list li h3{font:italic 400 clamp(1.7rem,3vw,2.6rem)/1.05 var(--serif);letter-spacing:-.01em}
++.list li p{opacity:.85;line-height:1.7}
++.list li small{font-size:.7rem;font-weight:900;letter-spacing:.2em;text-transform:uppercase;opacity:.65}
++@media(max-width:700px){.list li{grid-template-columns:1fr}}
++.big{filter:drop-shadow(0 24px 30px #00000040)}
++/* services */
++.pc{border:1px solid #f5dabf40;box-shadow:0 30px 60px -40px #000a;transition:box-shadow .5s,background .5s}
++.pc:hover{box-shadow:0 40px 70px -30px #000c}
++.pc h3{font:italic 400 clamp(2rem,3vw,2.7rem)/1 var(--serif);letter-spacing:-.01em}
++.pc .pr{font-weight:800;letter-spacing:-.04em}
++/* proses */
++.steps li{padding-top:22px;border-top:1px solid #0f3d3a55}
++.steps b{font-size:4.2rem}
++/* tombol */
++.btn{padding:15px 30px;font-size:.9rem;letter-spacing:.04em;box-shadow:0 14px 30px -16px #6c151eaa}
++/* footer */
++footer{position:relative;overflow:hidden;padding-top:56px;padding-bottom:20px;gap:12px 28px;font-size:.9rem}
++footer a{text-decoration:none;opacity:.85;transition:opacity .2s}footer a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
++footer p{opacity:.6;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
++footer .word{order:5;display:block;width:100%;margin-top:28px;text-align:center;white-space:nowrap;font:italic 400 clamp(3.2rem,15.5vw,15rem)/.85 var(--serif);letter-spacing:-.03em;color:var(--saffron);opacity:.9}
++/* kursor */
++#cur,#dot{position:fixed;left:0;top:0;pointer-events:none;z-index:130;opacity:0;border-radius:50%;mix-blend-mode:difference}
++#cur{width:38px;height:38px;border:1px solid var(--cream)}
++#dot{width:6px;height:6px;background:var(--cream)}
++@media(hover:none),(pointer:coarse){#cur,#dot{display:none}}
++body.cur,body.cur a,body.cur button{cursor:none}
+diff --git a/components/animations/AnimationProvider.jsx b/components/animations/AnimationProvider.jsx
+index 6cecc99..f8b2e45 100644
+--- a/components/animations/AnimationProvider.jsx
++++ b/components/animations/AnimationProvider.jsx
+@@ -129,6 +129,26 @@ export default function AnimationProvider({ children }) {
+         scrollTrigger: { trigger: '#services', start: 'top 60%', end: 'bottom 30%', scrub: 1 },
+       });
+ 
++      /* ---------- kursor kustom ---------- */
++      let offCur = () => {};
++      if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
++        document.body.classList.add('cur');
++        gsap.set('#cur', { xPercent: -50, yPercent: -50 });
++        gsap.set('#dot', { xPercent: -50, yPercent: -50 });
++        const cx = gsap.quickTo('#cur', 'x', { duration: 0.5, ease: 'power3' });
++        const cy = gsap.quickTo('#cur', 'y', { duration: 0.5, ease: 'power3' });
++        const move = (e) => {
++          cx(e.clientX); cy(e.clientY);
++          gsap.set('#dot', { x: e.clientX, y: e.clientY, opacity: 1 });
++          gsap.to('#cur', { opacity: 1, duration: 0.3, overwrite: 'auto' });
++        };
++        const over = (e) => gsap.to('#cur', { scale: e.target.closest('a,button,.card') ? 2.2 : 1, duration: 0.3 });
++        addEventListener('mousemove', move);
++        document.addEventListener('mouseover', over);
++        offCur = () => { removeEventListener('mousemove', move); document.removeEventListener('mouseover', over); document.body.classList.remove('cur'); };
++      }
++      gsap.from('footer .word', { yPercent: 45, opacity: 0, ease: 'none', scrollTrigger: { trigger: 'footer', start: 'top 95%', end: 'bottom bottom', scrub: true } });
++
+       /* ---------- tombol magnetis ---------- */
+       const mags = [...document.querySelectorAll('.btn:not(.off)')].map((b) => {
+         const mv = (e) => {
+@@ -142,6 +162,7 @@ export default function AnimationProvider({ children }) {
+       });
+ 
+       return () => {
++        offCur();
+         document.removeEventListener('click', jump);
+         mags.forEach(([b, mv, lv]) => { b.removeEventListener('mousemove', mv); b.removeEventListener('mouseleave', lv); });
+         gsap.ticker.remove(tick);
+@@ -161,6 +182,8 @@ export default function AnimationProvider({ children }) {
+         <span>KREOVA STUDIO</span>
+       </div>
+       <div id="bar" aria-hidden="true" />
++      <div id="cur" aria-hidden="true" />
++      <div id="dot" aria-hidden="true" />
+       {children}
+     </>
+   );
+diff --git a/components/layout/Footer.jsx b/components/layout/Footer.jsx
+index 6376b75..dda5d14 100644
+--- a/components/layout/Footer.jsx
++++ b/components/layout/Footer.jsx
+@@ -3,6 +3,7 @@ import { contact, nav } from '../content';
+ export default function Footer() {
+   return (
+     <footer>
++      <b className="word" aria-hidden="true">kreova studio</b>
+       {nav.map(([id, l]) => (
+         <a key={id} href={'/#' + id}>
+           {l}
+diff --git a/package-lock.json b/package-lock.json
+index 28c406b..5bbd209 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -388,7 +388,6 @@
+             "resolved": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+             "integrity": "sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==",
+             "license": "MIT",
+-            "peer": true,
+             "dependencies": {
+                 "loose-envify": "^1.1.0"
+             },
+@@ -401,7 +400,6 @@
+             "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
+             "integrity": "sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==",
+             "license": "MIT",
+-            "peer": true,
+             "dependencies": {
+                 "loose-envify": "^1.1.0",
+                 "scheduler": "^0.23.2"
+-- 
+2.43.0
+
