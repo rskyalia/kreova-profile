@@ -1,0 +1,855 @@
+From 5a17c61ba356d33e6c2486cad8207f7dd20393b9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 13:19:16 +0000
+Subject: [PATCH] feat(work): tata letak galeri Kedai Rasa, lightbox, perbaiki
+ ScrollTrigger
+
+---
+ app/globals.css                               | 348 +++++++++++++++---
+ app/work/[slug]/page.js                       |  47 ++-
+ components/WorkDetailClient.jsx               |  42 ++-
+ components/WorkGallery.jsx                    | 133 +++++++
+ components/content.js                         |  45 ++-
+ .../{Screenshot (1563).png => 01-hero.png}    | Bin
+ .../{Screenshot (1564).png => 02-burgers.png} | Bin
+ ...{Screenshot (1565).png => 03-shawarma.png} | Bin
+ .../{Screenshot (1566).png => 04-pizza.png}   | Bin
+ .../{Screenshot (1567).png => 05-rolls.png}   | Bin
+ .../{Screenshot (1568).png => 06-drinks.png}  | Bin
+ .../{Screenshot (1569).png => 07-cerita.png}  | Bin
+ .../{Screenshot (1570).png => 08-pesan.png}   | Bin
+ .../{Screenshot (1571).png => 09-penutup.png} | Bin
+ 14 files changed, 530 insertions(+), 85 deletions(-)
+ create mode 100644 components/WorkGallery.jsx
+ rename public/work/kedairasa/{Screenshot (1563).png => 01-hero.png} (100%)
+ rename public/work/kedairasa/{Screenshot (1564).png => 02-burgers.png} (100%)
+ rename public/work/kedairasa/{Screenshot (1565).png => 03-shawarma.png} (100%)
+ rename public/work/kedairasa/{Screenshot (1566).png => 04-pizza.png} (100%)
+ rename public/work/kedairasa/{Screenshot (1567).png => 05-rolls.png} (100%)
+ rename public/work/kedairasa/{Screenshot (1568).png => 06-drinks.png} (100%)
+ rename public/work/kedairasa/{Screenshot (1569).png => 07-cerita.png} (100%)
+ rename public/work/kedairasa/{Screenshot (1570).png => 08-pesan.png} (100%)
+ rename public/work/kedairasa/{Screenshot (1571).png => 09-penutup.png} (100%)
+
+diff --git a/app/globals.css b/app/globals.css
+index 39b04f9..b08367a 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -518,6 +518,7 @@ body.cur,body.cur a,body.cur button{cursor:none}
+ /* ===== WORK DETAIL PAGE ===== */
+ .work-detail {
+   max-width: 1200px;
++  padding-inline: clamp(20px, 5vw, 48px);
+   padding-top: 100px;
+   padding-bottom: 80px;
+   min-height: 100vh;
+@@ -650,86 +651,286 @@ body.cur,body.cur a,body.cur button{cursor:none}
+   border-bottom: none;
+ }
+ 
+-.work-detail .project-story {
+-  margin-bottom: 80px;
++/* --- cover: screenshot utama dalam bingkai browser --- */
++.work-detail .project-cover {
++  --tone: var(--bordo);
++  position: relative;
++  overflow: hidden;
++  padding: clamp(16px, 4.5vw, 64px);
++  margin-bottom: 64px;
++  border-radius: 28px;
++  background: var(--tone);
++  box-shadow: 0 40px 80px -40px rgba(15, 61, 58, 0.55);
++}
++.work-detail .project-cover::before,
++.work-detail .project-cover::after {
++  content: "";
++  position: absolute;
++  border-radius: 50%;
++  pointer-events: none;
++}
++.work-detail .project-cover::before {
++  width: 46%;
++  aspect-ratio: 1;
++  top: -22%;
++  right: -10%;
++  background: radial-gradient(circle, rgba(217, 154, 43, 0.5), transparent 68%);
++}
++.work-detail .project-cover::after {
++  width: 36%;
++  aspect-ratio: 1;
++  bottom: -26%;
++  left: -8%;
++  background: radial-gradient(circle, rgba(245, 218, 191, 0.22), transparent 68%);
+ }
+ 
+-.work-detail .story-block {
+-  margin-bottom: 48px;
++/* --- bingkai browser (dipakai cover & galeri) --- */
++.work-detail .frame {
++  position: relative;
++  display: block;
++  width: 100%;
++  overflow: hidden;
++  border-radius: 14px;
++  background: #101a18;
++  border: 1px solid rgba(252, 236, 217, 0.14);
++  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.6);
++}
++.work-detail .frame .bar {
++  display: flex;
++  gap: 6px;
++  align-items: center;
++  height: clamp(20px, 2.4vw, 30px);
++  padding: 0 12px;
++  background: #1b2a27;
++}
++.work-detail .frame .bar i {
++  width: clamp(6px, 0.7vw, 9px);
++  aspect-ratio: 1;
++  border-radius: 50%;
++  background: rgba(252, 236, 217, 0.28);
++}
++.work-detail .frame .bar i:nth-child(1) { background: #e0674f; }
++.work-detail .frame .bar i:nth-child(2) { background: #d99a2b; }
++.work-detail .frame .bar i:nth-child(3) { background: #a9bfa4; }
++.work-detail .frame img {
++  display: block;
++  width: 100%;
++  height: auto;
++  aspect-ratio: 16 / 9;
++  object-fit: cover;
++  object-position: top;
+ }
+ 
++/* --- cerita proyek: tiga kartu bernomor --- */
++.work-detail .project-story {
++  display: grid;
++  grid-template-columns: repeat(3, 1fr);
++  gap: 24px;
++  padding: 0;
++  margin-bottom: 96px;
++}
++.work-detail .story-block {
++  position: relative;
++  padding: 32px 28px 36px;
++  border-radius: 22px;
++  background: #fff8;
++  border: 1px solid #6c151e1f;
++  border-top: 4px solid var(--saffron);
++}
++.work-detail .story-block .num {
++  display: block;
++  margin-bottom: 28px;
++  font: italic 400 2.6rem/1 var(--serif);
++  color: var(--terracotta);
++}
+ .work-detail .story-block h2 {
+-  font-size: clamp(1.8rem, 3vw, 2.4rem);
+-  margin-bottom: 20px;
++  font-size: 1.5rem;
++  margin-bottom: 14px;
+   color: var(--bordo);
+   letter-spacing: -0.02em;
+   line-height: 1.1;
+ }
+-
+ .work-detail .story-block p {
+-  font-size: 1.1rem;
++  margin: 0;
++  font-size: 1rem;
+   line-height: 1.7;
+-  max-width: 68ch;
++  max-width: none;
+   opacity: 0.9;
+ }
+ 
++/* --- galeri --- */
+ .work-detail .project-gallery {
++  padding: 0;
+   margin-bottom: 80px;
+ }
+-
+ .work-detail .project-gallery > h2 {
+   font-size: clamp(2rem, 4vw, 3rem);
+-  margin-bottom: 48px;
++  margin-bottom: 56px;
+   color: var(--bordo);
+   letter-spacing: -0.03em;
+ }
+-
++.work-detail .gallery-group + .gallery-group {
++  margin-top: 88px;
++}
++.work-detail .group-head {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: baseline;
++  justify-content: space-between;
++  gap: 8px 40px;
++  padding-bottom: 16px;
++  margin-bottom: 32px;
++  border-bottom: 1px solid #6c151e26;
++}
++.work-detail .group-head h3 {
++  font: italic 400 clamp(1.8rem, 3.2vw, 2.6rem) / 1 var(--serif);
++  letter-spacing: -0.01em;
++  color: var(--green);
++}
++.work-detail .group-head p {
++  margin: 0;
++  max-width: 46ch;
++  font-size: 0.95rem;
++  opacity: 0.75;
++}
+ .work-detail .gallery-grid {
+   display: grid;
+-  gap: 32px;
++  grid-template-columns: repeat(6, 1fr);
++  gap: clamp(24px, 3vw, 40px) clamp(16px, 2vw, 28px);
+ }
+-
+ .work-detail .gallery-item {
+-  position: relative;
+-  overflow: hidden;
+-  border-radius: 20px;
+-  background: var(--cream);
+-  box-shadow: 0 20px 50px -30px rgba(15, 61, 58, 0.3);
+-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), 
+-              box-shadow 0.5s ease;
+-  cursor: pointer;
++  margin: 0;
++  grid-column: span 2;
+ }
+-
+-.work-detail .gallery-item::before {
+-  content: "";
++.work-detail .gallery-item.span-half { grid-column: span 3; }
++.work-detail .gallery-item.span-full { grid-column: span 6; }
++.work-detail .gallery-item .frame {
++  padding: 0;
++  cursor: zoom-in;
++  font: inherit;
++  color: inherit;
++  text-align: left;
++  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
++}
++.work-detail .gallery-item .frame img {
++  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
++}
++.work-detail .gallery-item .frame:hover,
++.work-detail .gallery-item .frame:focus-visible {
++  transform: translateY(-6px);
++  box-shadow: 0 40px 70px -26px rgba(15, 61, 58, 0.7);
++}
++.work-detail .gallery-item .frame:hover img {
++  transform: scale(1.03);
++}
++.work-detail .gallery-item .zoom {
+   position: absolute;
+-  inset: 0;
+-  background: linear-gradient(180deg, transparent 60%, rgba(108, 21, 30, 0.6) 100%);
++  right: 12px;
++  bottom: 12px;
++  padding: 6px 14px;
++  border-radius: 99px;
++  background: var(--milk);
++  color: var(--green);
++  font-size: 0.72rem;
++  font-weight: 700;
++  letter-spacing: 0.08em;
++  text-transform: uppercase;
+   opacity: 0;
+-  transition: opacity 0.4s;
+-  z-index: 1;
+-  pointer-events: none;
++  transform: translateY(6px);
++  transition: opacity 0.3s, transform 0.3s;
+ }
+-
+-.work-detail .gallery-item:hover::before {
++.work-detail .gallery-item .frame:hover .zoom,
++.work-detail .gallery-item .frame:focus-visible .zoom {
+   opacity: 1;
++  transform: none;
+ }
+-
+-.work-detail .gallery-item:hover {
+-  transform: translateY(-12px) scale(1.02);
+-  box-shadow: 0 40px 80px -20px rgba(15, 61, 58, 0.4);
++.work-detail .gallery-item figcaption {
++  display: flex;
++  gap: 14px;
++  align-items: baseline;
++  margin-top: 16px;
++  font-size: 0.92rem;
++  line-height: 1.5;
++}
++.work-detail .gallery-item figcaption b {
++  font: italic 400 1.3rem/1 var(--serif);
++  color: var(--terracotta);
+ }
+-
+-.work-detail .gallery-item img {
+-  width: 100%;
+-  height: auto;
++.work-detail .gallery-item figcaption strong {
+   display: block;
+-  transition: transform 0.5s ease;
+-  will-change: transform;
++  font-weight: 900;
++  color: var(--bordo);
++}
++.work-detail .gallery-item figcaption span {
++  opacity: 0.85;
+ }
+ 
+-.work-detail .gallery-item:hover img {
+-  transform: scale(1.05);
++/* --- lightbox --- */
++.lightbox {
++  position: fixed;
++  inset: 0;
++  z-index: 200;
++  display: grid;
++  grid-template-columns: auto minmax(0, 1fr) auto;
++  align-items: center;
++  gap: clamp(8px, 2vw, 24px);
++  padding: clamp(16px, 4vw, 48px);
++  background: rgba(10, 22, 20, 0.92);
++  backdrop-filter: blur(8px);
++  animation: lbIn 0.25s ease;
++  cursor: zoom-out;
++}
++@keyframes lbIn { from { opacity: 0; } }
++.lightbox figure {
++  margin: 0;
++  max-height: 100%;
++  cursor: default;
++  text-align: center;
++}
++.lightbox img {
++  max-width: 100%;
++  max-height: calc(100vh - 170px);
++  border-radius: 12px;
++  box-shadow: 0 40px 90px -20px #000;
++}
++.lightbox figcaption {
++  margin-top: 16px;
++  color: var(--cream);
++  font-size: 1rem;
++}
++.lightbox figcaption b {
++  margin-right: 8px;
++  font: italic 400 1.2rem var(--serif);
++  color: var(--saffron);
++}
++.lightbox figcaption span {
++  display: block;
++  margin-top: 4px;
++  font-size: 0.88rem;
++  opacity: 0.7;
++}
++.lightbox button {
++  border: 1px solid rgba(245, 218, 191, 0.35);
++  background: rgba(245, 218, 191, 0.08);
++  color: var(--cream);
++  border-radius: 50%;
++  width: 48px;
++  height: 48px;
++  font-size: 1.4rem;
++  line-height: 1;
++  cursor: pointer;
++  transition: background 0.2s, transform 0.2s;
++}
++.lightbox button:hover {
++  background: var(--saffron);
++  color: var(--green);
++  transform: scale(1.06);
++}
++.lightbox .lb-close {
++  position: absolute;
++  top: 16px;
++  right: 16px;
++  font-size: 1.8rem;
+ }
+ 
+ .work-detail .mock-section {
+@@ -761,6 +962,21 @@ body.cur,body.cur a,body.cur button{cursor:none}
+   border-top: 1px solid #6c151e22;
+ }
+ 
++.work-detail .project-footer h2 {
++  font: italic 400 clamp(2rem, 4.5vw, 3.4rem) / 1.05 var(--serif);
++  letter-spacing: -0.01em;
++  max-width: 18ch;
++  color: var(--green);
++}
++.work-detail .project-footer .cta {
++  display: flex;
++  flex-wrap: wrap;
++  justify-content: center;
++  gap: 12px;
++}
++.work-detail .project-footer .cta .btn {
++  margin: 0;
++}
+ .work-detail .project-footer .cat {
+   width: clamp(120px, 20vw, 200px);
+   filter: drop-shadow(0 20px 30px rgba(108, 21, 30, 0.3));
+@@ -810,10 +1026,6 @@ body.cur,body.cur a,body.cur button{cursor:none}
+     gap: 32px;
+   }
+   
+-  .work-detail .gallery-grid {
+-    gap: 24px;
+-  }
+-  
+   .work-detail .story-block h2 {
+     font-size: 1.6rem;
+   }
+@@ -822,9 +1034,45 @@ body.cur,body.cur a,body.cur button{cursor:none}
+     font-size: 1rem;
+   }
+   
+-  .work-detail .gallery-item:hover {
+-    transform: translateY(-6px) scale(1.01);
++}
++
++@media (max-width: 900px) {
++  .work-detail .project-story {
++    grid-template-columns: 1fr;
++  }
++  .work-detail .gallery-grid {
++    grid-template-columns: 1fr;
++  }
++  .work-detail .gallery-item,
++  .work-detail .gallery-item.span-half,
++  .work-detail .gallery-item.span-full {
++    grid-column: auto;
++  }
++  .work-detail .gallery-group + .gallery-group {
++    margin-top: 64px;
+   }
++  .work-detail .gallery-item .zoom {
++    display: none;
++  }
++  .lightbox {
++    grid-template-columns: 1fr;
++    align-content: center;
++  }
++  .lightbox .lb-nav {
++    position: absolute;
++    bottom: 20px;
++    width: 44px;
++    height: 44px;
++  }
++  .lightbox .lb-nav.prev { left: 20px; }
++  .lightbox .lb-nav.next { right: 20px; }
++  .lightbox img { max-height: calc(100vh - 230px); }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .work-detail .gallery-item .frame,
++  .work-detail .gallery-item .frame img,
++  .lightbox { transition: none; animation: none; }
+ }
+ 
+ /* Loading state optimization */
+diff --git a/app/work/[slug]/page.js b/app/work/[slug]/page.js
+index 5c346d4..999f757 100644
+--- a/app/work/[slug]/page.js
++++ b/app/work/[slug]/page.js
+@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
+ import { projects } from '../../../components/content';
+ import { Mock, Cat } from '../../../components/ui';
+ import WorkDetailClient from '../../../components/WorkDetailClient';
++import WorkGallery from '../../../components/WorkGallery';
+ import AnimationProvider from '../../../components/animations/AnimationProvider';
+ import Navbar from '../../../components/layout/Navbar';
+ import Footer from '../../../components/layout/Footer';
+@@ -47,6 +48,18 @@ export default function Work({ params }) {
+         <p className="lead">{p.desc}</p>
+       </header>
+ 
++      {/* Cover */}
++      {p.gallery?.cover && (
++        <section className="project-cover" style={{ '--tone': `var(--${p.tone})` }}>
++          <div className="frame" data-cover>
++            <span className="bar" aria-hidden="true">
++              <i /><i /><i />
++            </span>
++            <img src={p.gallery.cover.src} alt={p.gallery.cover.alt} width="1920" height="1080" />
++          </div>
++        </section>
++      )}
++
+       {/* Project Details */}
+       {p.details && (
+         <section className="project-info">
+@@ -86,18 +99,21 @@ export default function Work({ params }) {
+         <section className="project-story">
+           {p.details.challenge && (
+             <div className="story-block">
++              <span className="num">01</span>
+               <h2>Challenge</h2>
+               <p>{p.details.challenge}</p>
+             </div>
+           )}
+           {p.details.solution && (
+             <div className="story-block">
++              <span className="num">02</span>
+               <h2>Solution</h2>
+               <p>{p.details.solution}</p>
+             </div>
+           )}
+           {p.details.result && (
+             <div className="story-block">
++              <span className="num">03</span>
+               <h2>Result</h2>
+               <p>{p.details.result}</p>
+             </div>
+@@ -106,14 +122,21 @@ export default function Work({ params }) {
+       )}
+ 
+       {/* Images Gallery */}
+-      {hasRealContent ? (
++      {p.gallery ? (
++        <WorkGallery title={p.title} groups={p.gallery.groups} />
++      ) : hasRealContent ? (
+         <section className="project-gallery">
+           <h2>Project Gallery</h2>
+           <div className="gallery-grid">
+             {p.images.map((img, i) => (
+-              <div key={i} className="gallery-item" data-r>
+-                <img src={img} alt={`${p.title} - Screenshot ${i + 1}`} loading="lazy" />
+-              </div>
++              <figure key={i} className="gallery-item span-half" data-r>
++                <div className="frame">
++                  <span className="bar" aria-hidden="true">
++                    <i /><i /><i />
++                  </span>
++                  <img src={img} alt={`${p.title} - Screenshot ${i + 1}`} loading="lazy" />
++                </div>
++              </figure>
+             ))}
+           </div>
+         </section>
+@@ -124,12 +147,18 @@ export default function Work({ params }) {
+         </section>
+       )}
+ 
+-      <footer className="project-footer">
++      <div className="project-footer">
+         <Cat n={p.cn} className="big" />
+-        <a href="/#work" className="btn">
+-          Lihat Proyek Lainnya
+-        </a>
+-      </footer>
++        <h2>Punya ide serupa untuk bisnis Anda?</h2>
++        <div className="cta">
++          <a href="/#contact" className="btn alt">
++            Diskusikan Proyek
++          </a>
++          <a href="/#work" className="btn">
++            Lihat Proyek Lainnya
++          </a>
++        </div>
++      </div>
+         </main>
+       </WorkDetailClient>
+       <Footer />
+diff --git a/components/WorkDetailClient.jsx b/components/WorkDetailClient.jsx
+index 4d0843a..ca2f9e8 100644
+--- a/components/WorkDetailClient.jsx
++++ b/components/WorkDetailClient.jsx
+@@ -1,7 +1,9 @@
+ 'use client';
+ import { useEffect, useRef } from 'react';
+ import gsap from 'gsap';
+-import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
++import { ScrollTrigger } from 'gsap/ScrollTrigger';
++
++gsap.registerPlugin(ScrollTrigger);
+ 
+ export default function WorkDetailClient({ children }) {
+   const rootRef = useRef(null);
+@@ -97,22 +99,28 @@ export default function WorkDetailClient({ children }) {
+         },
+       });
+ 
+-      // Gallery images parallax effect
+-      gsap.utils.toArray('.gallery-item img').forEach((img) => {
+-        gsap.fromTo(
+-          img,
+-          { yPercent: 8 },
+-          {
+-            yPercent: -8,
+-            ease: 'none',
+-            scrollTrigger: {
+-              trigger: img.parentElement,
+-              scrub: true,
+-              start: 'top bottom',
+-              end: 'bottom top',
+-            },
+-          }
+-        );
++      // Cover reveal
++      const cover = document.querySelector('.project-cover .frame');
++      if (cover) {
++        gsap.from(cover, {
++          y: 60,
++          scale: 0.96,
++          opacity: 0,
++          duration: 1.1,
++          ease: 'power3.out',
++          delay: 0.9,
++        });
++      }
++
++      // Judul grup galeri
++      gsap.utils.toArray('.group-head').forEach((el) => {
++        gsap.from(el, {
++          y: 30,
++          opacity: 0,
++          duration: 0.8,
++          ease: 'power3.out',
++          scrollTrigger: { trigger: el, start: 'top 88%' },
++        });
+       });
+ 
+       // Footer reveal
+diff --git a/components/WorkGallery.jsx b/components/WorkGallery.jsx
+new file mode 100644
+index 0000000..b781fdd
+--- /dev/null
++++ b/components/WorkGallery.jsx
+@@ -0,0 +1,133 @@
++'use client';
++import { useCallback, useEffect, useState } from 'react';
++import { createPortal } from 'react-dom';
++
++const pad = (n) => String(n + 1).padStart(2, '0');
++
++/**
++ * Galeri studi kasus: gambar dikelompokkan per tema, tiap gambar punya
++ * keterangan, dan bisa diperbesar (lightbox) dengan klik atau keyboard.
++ */
++export default function WorkGallery({ title, groups }) {
++  const flat = groups.flatMap((g) => g.items);
++  const [open, setOpen] = useState(null);
++  const [mounted, setMounted] = useState(false);
++
++  useEffect(() => setMounted(true), []);
++
++  const close = useCallback(() => setOpen(null), []);
++  const go = useCallback(
++    (d) => setOpen((i) => (i === null ? i : (i + d + flat.length) % flat.length)),
++    [flat.length],
++  );
++
++  useEffect(() => {
++    if (open === null) return;
++    const onKey = (e) => {
++      if (e.key === 'Escape') close();
++      if (e.key === 'ArrowRight') go(1);
++      if (e.key === 'ArrowLeft') go(-1);
++    };
++    window.addEventListener('keydown', onKey);
++    const prev = document.body.style.overflow;
++    document.body.style.overflow = 'hidden';
++    return () => {
++      window.removeEventListener('keydown', onKey);
++      document.body.style.overflow = prev;
++    };
++  }, [open, close, go]);
++
++  let index = -1;
++  const current = open === null ? null : flat[open];
++
++  return (
++    <section className="project-gallery" aria-label="Galeri proyek">
++      <h2>Project Gallery</h2>
++
++      {groups.map((g) => (
++        <div className="gallery-group" key={g.title}>
++          <header className="group-head">
++            <h3>{g.title}</h3>
++            {g.note && <p>{g.note}</p>}
++          </header>
++
++          <div className="gallery-grid">
++            {g.items.map((it) => {
++              index += 1;
++              const i = index;
++              return (
++                <figure key={it.src} className={`gallery-item span-${it.span || 'half'}`} data-r>
++                  <button
++                    type="button"
++                    className="frame"
++                    onClick={() => setOpen(i)}
++                    aria-label={`Perbesar gambar: ${it.title}`}
++                  >
++                    <span className="bar" aria-hidden="true">
++                      <i /><i /><i />
++                    </span>
++                    <img
++                      src={it.src}
++                      alt={`${title} - ${it.title}`}
++                      width="1920"
++                      height="1080"
++                      loading="lazy"
++                      decoding="async"
++                    />
++                    <span className="zoom" aria-hidden="true">Perbesar</span>
++                  </button>
++                  <figcaption>
++                    <b>{pad(i)}</b>
++                    <span>
++                      <strong>{it.title}</strong>
++                      {it.caption}
++                    </span>
++                  </figcaption>
++                </figure>
++              );
++            })}
++          </div>
++        </div>
++      ))}
++
++      {mounted &&
++        current &&
++        createPortal(
++          <div
++            className="lightbox"
++            role="dialog"
++            aria-modal="true"
++            aria-label={current.title}
++            data-lenis-prevent
++            onClick={close}
++          >
++            <button type="button" className="lb-close" onClick={close} aria-label="Tutup">×</button>
++            <button
++              type="button"
++              className="lb-nav prev"
++              onClick={(e) => { e.stopPropagation(); go(-1); }}
++              aria-label="Gambar sebelumnya"
++            >
++              ←
++            </button>
++            <figure onClick={(e) => e.stopPropagation()}>
++              <img src={current.src} alt={`${title} - ${current.title}`} />
++              <figcaption>
++                <b>{pad(open)} / {pad(flat.length - 1)}</b> {current.title}
++                <span>{current.caption}</span>
++              </figcaption>
++            </figure>
++            <button
++              type="button"
++              className="lb-nav next"
++              onClick={(e) => { e.stopPropagation(); go(1); }}
++              aria-label="Gambar berikutnya"
++            >
++              →
++            </button>
++          </div>,
++          document.body,
++        )}
++    </section>
++  );
++}
+diff --git a/components/content.js b/components/content.js
+index 89637af..8de7a0f 100644
+--- a/components/content.js
++++ b/components/content.js
+@@ -16,16 +16,43 @@ export const projects = [
+     cn: 'c2',
+     tone: 'bordo',
+     images: [
+-      '/work/kedairasa/Screenshot (1563).png',
+-      '/work/kedairasa/Screenshot (1564).png',
+-      '/work/kedairasa/Screenshot (1565).png',
+-      '/work/kedairasa/Screenshot (1566).png',
+-      '/work/kedairasa/Screenshot (1567).png',
+-      '/work/kedairasa/Screenshot (1568).png',
+-      '/work/kedairasa/Screenshot (1569).png',
+-      '/work/kedairasa/Screenshot (1570).png',
+-      '/work/kedairasa/Screenshot (1571).png',
++      '/work/kedairasa/01-hero.png',
++      '/work/kedairasa/02-burgers.png',
++      '/work/kedairasa/03-shawarma.png',
++      '/work/kedairasa/04-pizza.png',
++      '/work/kedairasa/05-rolls.png',
++      '/work/kedairasa/06-drinks.png',
++      '/work/kedairasa/07-cerita.png',
++      '/work/kedairasa/08-pesan.png',
++      '/work/kedairasa/09-penutup.png',
+     ],
++    // Susunan galeri: gambar pertama jadi cover, sisanya dikelompokkan per tema.
++    // span: 'half' = 2 kolom per baris, 'third' = 3 kolom per baris.
++    gallery: {
++      cover: { src: '/work/kedairasa/01-hero.png', alt: 'Halaman utama Kedai Rasa' },
++      groups: [
++        {
++          title: 'Menu Showcase',
++          note: 'Setiap kategori punya warna dan visual produk sendiri, supaya menu terasa hidup.',
++          items: [
++            { src: '/work/kedairasa/02-burgers.png', title: 'Burgers', caption: 'Latar oranye hangat dengan model 3D burger dan daftar menu kaca.', span: 'half' },
++            { src: '/work/kedairasa/03-shawarma.png', title: 'Shawarma', caption: 'Nuansa hijau tua yang tenang, dengan tipografi besar sebagai ornamen.', span: 'half' },
++            { src: '/work/kedairasa/04-pizza.png', title: 'Pizza', caption: 'Kuning cerah untuk menu berbagi bersama.', span: 'third' },
++            { src: '/work/kedairasa/05-rolls.png', title: 'Rolls', caption: 'Merah terakota dengan visual sushi roll yang dekat dan detail.', span: 'third' },
++            { src: '/work/kedairasa/06-drinks.png', title: 'Drinks', caption: 'Biru kontras untuk kategori minuman yang segar.', span: 'third' },
++          ],
++        },
++        {
++          title: 'Cerita & Pemesanan',
++          note: 'Dari cerita kedai sampai keranjang pesanan, alurnya dibuat singkat dan jelas.',
++          items: [
++            { src: '/work/kedairasa/07-cerita.png', title: 'Cerita Kedai', caption: 'Kartu bernomor yang menceritakan keunggulan kedai.', span: 'third' },
++            { src: '/work/kedairasa/08-pesan.png', title: 'Pesan Menu', caption: 'Pencarian, filter kategori, dan keranjang dalam satu halaman.', span: 'third' },
++            { src: '/work/kedairasa/09-penutup.png', title: 'Penutup', caption: 'Pesan penutup yang kuat, lengkap dengan kredit model 3D.', span: 'third' },
++          ],
++        },
++      ],
++    },
+     details: {
+       year: '2026',
+       client: 'Concept Project',
+diff --git a/public/work/kedairasa/Screenshot (1563).png b/public/work/kedairasa/01-hero.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1563).png
+rename to public/work/kedairasa/01-hero.png
+diff --git a/public/work/kedairasa/Screenshot (1564).png b/public/work/kedairasa/02-burgers.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1564).png
+rename to public/work/kedairasa/02-burgers.png
+diff --git a/public/work/kedairasa/Screenshot (1565).png b/public/work/kedairasa/03-shawarma.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1565).png
+rename to public/work/kedairasa/03-shawarma.png
+diff --git a/public/work/kedairasa/Screenshot (1566).png b/public/work/kedairasa/04-pizza.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1566).png
+rename to public/work/kedairasa/04-pizza.png
+diff --git a/public/work/kedairasa/Screenshot (1567).png b/public/work/kedairasa/05-rolls.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1567).png
+rename to public/work/kedairasa/05-rolls.png
+diff --git a/public/work/kedairasa/Screenshot (1568).png b/public/work/kedairasa/06-drinks.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1568).png
+rename to public/work/kedairasa/06-drinks.png
+diff --git a/public/work/kedairasa/Screenshot (1569).png b/public/work/kedairasa/07-cerita.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1569).png
+rename to public/work/kedairasa/07-cerita.png
+diff --git a/public/work/kedairasa/Screenshot (1570).png b/public/work/kedairasa/08-pesan.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1570).png
+rename to public/work/kedairasa/08-pesan.png
+diff --git a/public/work/kedairasa/Screenshot (1571).png b/public/work/kedairasa/09-penutup.png
+similarity index 100%
+rename from public/work/kedairasa/Screenshot (1571).png
+rename to public/work/kedairasa/09-penutup.png
+-- 
+2.43.0
+
