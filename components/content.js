@@ -12,7 +12,7 @@ export const projects = [
     slug: 'kedai-rasa',
     title: 'Kedai Rasa',
     cat: 'Website Development',
-    desc: 'Konsep situs menu dan reservasi untuk kedai lokal.',
+    desc: 'Situs profil kedai dengan menu 3D dan pemesanan langsung.',
     cn: 'c2',
     tone: 'bordo',
     images: [
@@ -57,10 +57,10 @@ export const projects = [
       year: '2026',
       client: 'Concept Project',
       services: ['UI/UX Design', 'Web Development', 'Responsive Design'],
-      tech: ['Next.js', 'React', 'CSS'],
-      challenge: 'Merancang website menu dan sistem reservasi yang mudah digunakan untuk kedai makanan lokal.',
-      solution: 'Desain yang bersih dan intuitif dengan fokus pada tampilan menu yang menarik dan proses reservasi yang sederhana.',
-      result: 'Konsep website modern yang menampilkan menu dengan visual menarik dan sistem reservasi yang user-friendly.',
+      tech: ['React', 'Three.js', 'GSAP'],
+      challenge: 'Menampilkan banyak kategori menu tanpa membuat pengunjung bingung memilih.',
+      solution: 'Setiap kategori punya warna dan model 3D sendiri, dilengkapi pencarian, filter, dan keranjang pesanan.',
+      result: 'Satu alur dari cerita kedai, pilihan menu, sampai pesanan.',
     },
   },
   {
