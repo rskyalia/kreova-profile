@@ -1,6 +1,6 @@
 import { about, values, packages } from '../data';
-import { contact, journal, projects, steps } from '../content';
-import { Cat, Head, ProjectCard, W } from '../ui';
+import { contact, journal, steps } from '../content';
+import { Cat, Head, W } from '../ui';
 const words = ['Website Development', 'Social Media Design', 'Digital Creative Solutions'];
 export const Marquee = () => (
   <div className="mq" role="img" aria-label={words.join(', ')}>
@@ -9,18 +9,7 @@ export const Marquee = () => (
     </div>
   </div>
 );
-export const Portfolio = () => (
-  <section id="work">
-    <Head title="Selected" accent="work.">
-      Proyek konsep untuk menunjukkan cara kami berpikir, bukan pekerjaan klien.
-    </Head>
-    <div className="grid">
-      {projects.map((p) => (
-        <ProjectCard key={p.slug} p={p} />
-      ))}
-    </div>
-  </section>
-);
+export { default as Portfolio } from './Work';
 export const About = () => (
   <section id="about" className="dark">
     <Head title="Small studio," accent="curious minds.">

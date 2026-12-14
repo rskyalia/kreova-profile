@@ -1,0 +1,30 @@
+section#work { overflow: visible; }
+.pj { margin-bottom: 32px; }
+.pj-in { position: relative; overflow: hidden; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(24px, 4vw, 64px); align-items: center; padding: clamp(24px, 4vw, 56px); border-radius: 36px; transform-origin: top center; background: var(--bordo); color: var(--cream); }
+.pj.tone-sage .pj-in { background: var(--sage); color: var(--green); }
+.pj.tone-saffron .pj-in { background: var(--saffron); color: var(--green); }
+.pj.tone-green .pj-in { background: var(--green); color: var(--cream); }
+.pj-no { position: absolute; right: 24px; bottom: -0.2em; font: italic clamp(8rem, 20vw, 18rem)/1 var(--serif); opacity: 0.12; pointer-events: none; }
+.pj-info { position: relative; display: grid; gap: 18px; justify-items: start; }
+.pj h3 { font-size: clamp(2.6rem, 5vw, 5rem); line-height: 0.95; }
+.pj ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.pj li { padding: 4px 14px; border: 1px solid; border-radius: 99px; font-size: 0.8rem; }
+.pj .btn { background: var(--milk); color: var(--bordo); margin: 8px 0 0; }
+.pj-media { display: block; position: relative; text-decoration: none; }
+.pj-frame { border-radius: 18px; overflow: hidden; background: var(--milk); box-shadow: 0 40px 70px -35px #000a; }
+.pj-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; color: var(--bordo); }
+.pj-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--blush); }
+.pj-bar b { margin-left: auto; font-size: 0.72rem; }
+.pj-view { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.pj-shot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 8%; color: var(--bordo); transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pj-shot img { object-fit: cover; }
+.pj-shot strong { font: italic 400 clamp(1.8rem, 3.5vw, 3.4rem) var(--serif); }
+.pj-shot .cat { width: 32%; }
+.pj-media:hover .pj-shot { scale: 1.04; }
+@media (min-width: 861px) and (min-height: 640px) {
+  .pj { position: sticky; top: calc(96px + var(--i) * 20px); margin-bottom: 14vh; }
+  .pj:last-child { margin-bottom: 0; }
+  .pj-in { min-height: min(600px, calc(100svh - 180px)); }
+}
+@media (max-width: 860px) { .pj-in { grid-template-columns: 1fr; } .pj-media { order: -1; } }
+@media (prefers-reduced-motion: reduce) { .pj { position: static; margin-bottom: 32px; } .pj-shot { transition: none; } }
